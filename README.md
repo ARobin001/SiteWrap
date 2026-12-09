@@ -12,6 +12,16 @@
   Electron · TypeScript · Electron Forge · Claude Skill
 </p>
 
+<p align="center">
+  <a href="https://github.com/ARobin001/SiteWrap/actions/workflows/validate.yml">
+    <img src="https://github.com/ARobin001/SiteWrap/actions/workflows/validate.yml/badge.svg?branch=main" alt="Validate SiteWrap">
+  </a>
+</p>
+
+<p align="center">
+  <code>private preview</code> · <code>v1.0.0</code> · <code>Node 22</code> · <code>13 self-test checks</code>
+</p>
+
 > **SiteWrap** 是一个面向专业交付的网站桌面化 Skill。  
 > 核心不是“把网页塞进一个窗口”，而是把授权、安全、登录态、下载归档、工作空间、桌面体验、安装包和真机验收组织成一套有门禁的工程流程。
 
