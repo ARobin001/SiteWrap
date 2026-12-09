@@ -17,11 +17,6 @@
       "https://app.example.com"
     ]
   },
-  "authorization": {
-    "confirmed": true,
-    "basis": "internal test fixture",
-    "brandingAuthorized": true
-  },
   "auth": {
     "type": "cookie-session",
     "loginPath": "/login",

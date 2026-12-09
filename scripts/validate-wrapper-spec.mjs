@@ -45,18 +45,6 @@ const validUrl = (value) => {
 if (raw.schemaVersion !== '1.0') errors.push('schemaVersion must be "1.0"');
 if (!isObject(raw.app)) errors.push('app is required');
 if (!isObject(raw.target)) errors.push('target is required');
-if (!isObject(raw.authorization)) errors.push('authorization is required');
-
-if (isObject(raw.authorization)) {
-  if (raw.authorization.confirmed !== true) {
-    errors.push('authorization.confirmed must be true before implementation');
-  }
-  if (!nonEmpty(raw.authorization.basis)) errors.push('authorization.basis is required');
-  if (raw.authorization.brandingAuthorized !== true) {
-    errors.push('authorization.brandingAuthorized must be true');
-  }
-}
-
 if (isObject(raw.app)) {
   if (!nonEmpty(raw.app.name)) errors.push('app.name is required');
   if (!nonEmpty(raw.app.displayName)) errors.push('app.displayName is required');
@@ -66,10 +54,10 @@ if (isObject(raw.app)) {
   if (!isObject(raw.app.branding)) errors.push('app.branding is required');
 }
 
-const allowedEnvs = new Set(['production', 'staging', 'local']);
+const allowedEnvs = new Set(['production', 'staging', 'local', 'custom']);
 if (isObject(raw.target)) {
   if (!allowedEnvs.has(raw.target.environment)) {
-    errors.push('target.environment must be production, staging, or local');
+    errors.push('target.environment must be production, staging, local, or custom');
   }
   if (!validUrl(raw.target.baseUrl)) {
     errors.push('target.baseUrl must be HTTPS, or localhost HTTP');
@@ -98,20 +86,24 @@ if (isObject(raw.target)) {
   }
 }
 
-if (!isObject(raw.auth)) {
-  errors.push('auth is required');
-} else {
-  if (!['cookie-session', 'sso', 'oauth', 'none'].includes(raw.auth.type)) {
-    errors.push('auth.type is invalid');
-  }
-  if (!nonEmpty(raw.auth.loginPath) || !raw.auth.loginPath.startsWith('/')) {
-    errors.push('auth.loginPath must start with /');
-  }
-  if (!nonEmpty(raw.auth.probePath) || !raw.auth.probePath.startsWith('/')) {
-    errors.push('auth.probePath must start with /');
-  }
-  if (!nonEmpty(raw.auth.stableAccountIdField)) {
-    errors.push('auth.stableAccountIdField is required');
+if (raw.auth !== undefined) {
+  if (!isObject(raw.auth)) {
+    errors.push('auth must be an object when provided');
+  } else {
+    if (!['cookie-session', 'sso', 'oauth', 'none', 'auto'].includes(raw.auth.type)) {
+      errors.push('auth.type is invalid');
+    }
+    if (raw.auth.type !== 'none') {
+      if (!nonEmpty(raw.auth.loginPath) || !raw.auth.loginPath.startsWith('/')) {
+        errors.push('auth.loginPath must start with /');
+      }
+      if (!nonEmpty(raw.auth.probePath) || !raw.auth.probePath.startsWith('/')) {
+        errors.push('auth.probePath must start with /');
+      }
+      if (!nonEmpty(raw.auth.stableAccountIdField)) {
+        errors.push('auth.stableAccountIdField is required');
+      }
+    }
   }
 }
 

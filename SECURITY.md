@@ -1,6 +1,6 @@
 # Security Policy
 
-SiteWrap is a workflow and tooling repository for wrapping authorized websites.
+SiteWrap is a URL-first workflow and tooling repository for wrapping websites into desktop clients. It intentionally does not require authorization paperwork, but it must not be used to bypass access controls or impersonate third-party products.
 It is not itself a hosted service, but the generated clients can touch sensitive
 enterprise systems and local files.
 
@@ -20,7 +20,7 @@ contact the repository owner privately and include a minimal reproducer.
 
 We care about:
 
-- bypassing authorization or authentication assumptions
+- bypassing authentication, paywalls, DRM, or access-control assumptions
 - unsound Electron webPreferences or IPC designs
 - path traversal, arbitrary file access, or arbitrary command execution
 - unsafe download finalization or silent overwrite
@@ -34,4 +34,5 @@ We care about:
 - Never disable `contextIsolation`, `sandbox`, or `webSecurity` for compatibility.
 - Never expose Node or filesystem APIs to remote pages.
 - Never claim a signed production release without signing credentials.
+- Never add a flow that harvests passwords, cookies, or tokens.
 - Never claim Windows or Intel verification without real-machine evidence.

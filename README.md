@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>把已获授权的网站，封装成安全、可安装、可美化的桌面客户端。</strong>
+  <strong>输入一个网址，自动封装成安全、可安装、可美化的桌面客户端。</strong>
 </p>
 
 <p align="center">
@@ -19,17 +19,18 @@
 </p>
 
 <p align="center">
-  <code>private preview</code> · <code>v1.0.0</code> · <code>Node 22</code> · <code>13 self-test checks</code>
+  <code>URL-first</code> · <code>private preview</code> · <code>v1.1.0</code> · <code>Node 22</code>
 </p>
 
 > **SiteWrap** 是一个面向专业交付的网站桌面化 Skill。  
-> 核心不是“把网页塞进一个窗口”，而是把授权、安全、登录态、下载归档、工作空间、桌面体验、安装包和真机验收组织成一套有门禁的工程流程。
+> 用户只需要给一个网址。SiteWrap 自动完成默认配置、安全外壳、登录态复用、下载归档、工作空间、桌面体验、安装包和真机验收；不要求填写授权表，也不索取登录密码。
 
 ---
 
 ## 目录
 
 - [为什么需要 SiteWrap](#为什么需要-sitewrap)
+- [URL-first 默认](#url-first-默认)
 - [核心能力](#核心能力)
 - [工作流](#工作流)
 - [安全边界](#安全边界)
@@ -56,7 +57,7 @@
 
 真正交付给员工或客户的客户端还要回答：
 
-- 这个网站有封装授权吗？
+- 用户只给网址时，应用名、图标、工作空间怎么定？
 - 登录态怎么复用？退出/切换账号怎么处理？
 - 哪些域名可信？哪些链接该交给系统浏览器？
 - 下载怎么拦截、怎么确认完整、怎么防止覆盖？
@@ -66,9 +67,9 @@
 - 安装包在 Windows/macOS 真机能验吗？
 - 没有签名证书时，怎么诚实地标记 RC？
 
-SiteWrap 把这些要求写成了阶段、门禁、模板和校验脚本。
+SiteWrap 把这些要求写成了自动默认、阶段门禁、模板和校验脚本。
 
-**它不是自动爬站/仿站工具。** 它只用于有权封装的网站。
+**URL-first，但不是滥用工具。** 不要求授权证明，但不绕过登录、付费墙、DRM、验证码或访问控制，不采集密码，不冒充第三方官方产品，不批量抓取内容。
 
 ---
 
@@ -76,17 +77,51 @@ SiteWrap 把这些要求写成了阶段、门禁、模板和校验脚本。
 
 | 领域 | 能力 |
 |---|---|
-| 授权 | 授权门禁、品牌使用确认、不绕过访问控制 |
+| URL-first | 只给网址即可开始；默认配置自动生成；不要求授权证明或资料表 |
 | 侦察 | 登录、Cookie、SSO、可信域名、下载机制、权限、视觉兼容性 |
 | 安全 | Electron 隔离基线、最小 Preload/IPC、路径边界、TLS 校验 |
 | 桌面壳 | 独立窗口、图标、菜单、快捷键、单实例、窗口记忆 |
 | 工作空间 | 账号目录、分类目录、自定义根目录、权限/磁盘提示 |
 | 下载归档 | 进度、临时文件、完整性校验、防重名、失败重试、账号隔离 |
 | 体验 | 设置、下载记录、离线/错误页、通知、空态 |
-| 美化 | 原生外壳优先；授权范围内可选 CSS 层，可关闭、可回滚 |
+| 美化 | 原生外壳优先；可选版本化 CSS 层，默认关闭，可关闭、可回滚 |
 | 打包 | Electron Forge、macOS DMG、Windows NSIS、SHA-256 |
 | 验收 | 双平台真机矩阵、签到式门禁、RC/正式版区分 |
 | 交付 | README、安全报告、验收报告、运维说明、证据目录 |
+
+---
+
+## URL-first 默认
+
+调用：
+
+```text
+/sitewrap https://example.com
+```
+
+或者：
+
+```bash
+SKILL_DIR="${SKILL_DIR:-$HOME/.claude/skills/sitewrap}"
+node "$SKILL_DIR/scripts/init-wrapper-docs.mjs" https://example.com --output docs/wrapper
+```
+
+不需要提交授权证明，不需要填写资料表。AI 自动生成并记录：
+
+| 项 | 默认 |
+|---|---|
+| 应用名 | 页面标题；读不到则用域名 |
+| appId | `com.sitewrap.<host>` |
+| 图标 | 中性 SiteWrap 图标；用户给 Logo 才替换 |
+| 模式 | Light wrapper，不修改远端页面 |
+| 工作空间 | `<Documents>/<AppName>/` + 通用文件类型目录 |
+| 下载 | 只接管用户主动下载；无元数据按类型 |
+| 登录 | 保留原登录页；用户自己输入，AI 不接触密码 |
+| 美化 | 默认只美化本地外壳；远端 CSS 默认关闭 |
+| 签名 | 没有证书 → 未签名 RC |
+| 平台 | 当前平台优先；有条件再构建另一平台 |
+
+遇到无法安全默认的真实阻塞，只问一个最小问题；不询问授权证明，不索取密码。
 
 ---
 
@@ -94,7 +129,7 @@ SiteWrap 把这些要求写成了阶段、门禁、模板和校验脚本。
 
 ```mermaid
 flowchart LR
-  A[Authorized Website] --> B[Read-only Recon]
+  A[URL only] --> B[Auto Recon]
   B --> C[Wrapper Specification]
   C --> D[Electron Security Skeleton]
   D --> E[Accounts + Workspace + Downloads]
@@ -109,9 +144,9 @@ flowchart LR
 
 | Gate | 阶段 | 必须产出 | 未通过时 |
 |---|---|---|---|
-| G0 | 授权与环境 | 授权结论 | 停止 |
-| G1 | 只读侦察 | `docs/wrapper/recon.md` | 不编码 |
-| G2 | 封装规格 | `wrapper-spec.md/json` | 不动业务代码 |
+| G0 | URL 接收与安全筛查 | 记录 URL/默认值 | 仅滥用请求停止 |
+| G1 | 自动侦察 | `docs/wrapper/recon.md` | 不安全默认时缩小范围 |
+| G2 | 自动规格 | `wrapper-spec.md/json` | 校验失败先修正 |
 | G3 | 安全骨架 | 安全审计通过 | 不做下载/文件能力 |
 | G4 | 账号/工作空间/下载 | 测试通过 | 不做美化 |
 | G5 | 桌面产品层 | 设置/下载/错误页可用 | 不打包 |
@@ -166,7 +201,7 @@ SiteWrap 把“好看”拆成三层：
 - 统一颜色、字体、间距、圆角、焦点态
 - 窗口状态、单实例、下载完成提示
 
-### 2. 授权 CSS 美化层（可选）
+### 2. 可选 CSS 美化层
 
 - 只对可信 origin 注入版本化 CSS
 - 不注入业务 JS、不改 DOM 行为
@@ -178,7 +213,7 @@ SiteWrap 把“好看”拆成三层：
 
 调用网站 API 重建 UI，属于二次前端开发，不属于轻量封装。
 
-> 没有授权时，只做原生外壳；不修改第三方页面。
+> 默认只做原生外壳，不修改远端页面。需要页面美化时必须可关闭、可回滚，且不得冒充第三方官方产品。
 
 ---
 
@@ -199,7 +234,7 @@ git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap
 或直接描述：
 
 ```text
-用 sitewrap 帮我把这个已授权的内部系统封装成桌面客户端
+用 sitewrap 帮我把这个网站封装成桌面客户端：https://example.com
 ```
 
 ### 方式二：项目内安装
@@ -216,7 +251,7 @@ git clone https://github.com/ARobin001/SiteWrap.git .claude/skills/sitewrap
 - [`SKILL.md`](SKILL.md) — Skill 编排入口
 - [`references/`](references/) — 专业参考
 - [`templates/`](templates/) — 项目模板
-- [`examples/case-study-authorized-system.md`](examples/case-study-authorized-system.md) — 案例
+- [`examples/case-study-internal-system.md`](examples/case-study-internal-system.md) — 案例
 
 ---
 
@@ -228,10 +263,8 @@ git clone https://github.com/ARobin001/SiteWrap.git .claude/skills/sitewrap
 SKILL_DIR="${SKILL_DIR:-$HOME/.claude/skills/sitewrap}"
 
 node "$SKILL_DIR/scripts/init-wrapper-docs.mjs" \
-  --output docs/wrapper \
-  --app-name "AcmeDesk" \
-  --display-name "Acme Desktop" \
-  --url "https://app.example.com"
+  https://app.example.com \
+  --output docs/wrapper
 
 node "$SKILL_DIR/scripts/validate-wrapper-spec.mjs" docs/wrapper/wrapper-spec.json
 node "$SKILL_DIR/scripts/audit-electron-security.mjs" ./src
@@ -245,7 +278,7 @@ node "$SKILL_DIR/scripts/check-release-assets.mjs" --release ./release
 | 工具 | 作用 | 命令 |
 |---|---|---|
 | `init-wrapper-docs.mjs` | 初始化侦察、规格、安全、验收、AI Prompt | `node scripts/init-wrapper-docs.mjs ...` |
-| `validate-wrapper-spec.mjs` | 校验授权、origin、下载、工作空间、美化、签名契约 | `node scripts/validate-wrapper-spec.mjs ...` |
+| `validate-wrapper-spec.mjs` | 校验 origin、下载、工作空间、美化、签名契约 | `node scripts/validate-wrapper-spec.mjs ...` |
 | `audit-electron-security.mjs` | 扫描高危 Electron 配置 | `node scripts/audit-electron-security.mjs ./src` |
 | `check-release-assets.mjs` | 校验安装包和 SHA-256 | `node scripts/check-release-assets.mjs --release ./release` |
 
@@ -276,7 +309,7 @@ evidence/
 
 并在交付前确认：
 
-- [ ] 授权、品牌、环境已确认
+- [ ] URL 与自动默认已记录
 - [ ] 规格校验通过
 - [ ] 安全审计无高危项
 - [ ] 下载/工作空间/账号隔离测试通过
@@ -318,13 +351,13 @@ SiteWrap/
 - `scripts/`：初始化与自动校验
 - `evals/`：触发、安全、发布诚实性回归
 - `tests/`：对 Skill 自身工具的 self-test
-- `examples/`：授权项目案例
+- `examples/`：内部系统案例
 
 ---
 
 ## 质量与评测
 
-- 12 条行为/安全评测用例
+- 13 条行为/安全评测用例
 - 安全 fixture：安全配置必须通过，不安全配置必须失败
 - 规格 fixture：合法规格通过，越界 origin 必须拒绝
 - 发布资产 self-test：校验 SHA-256
@@ -339,9 +372,9 @@ npm test
 
 ## 当前状态
 
-- 版本：`1.0.0`
+- 版本：`1.1.0`
 - 状态：`private preview / active development`
-- 已在一次授权的内部业务系统桌面化项目中使用
+- 已在一个内部业务系统桌面化项目中使用
 - 不包含任何客户数据、生产凭据或模型密钥
 - Windows/macOS 构建说明是方法论文档，不代表某个具体安装包已签名发布
 
@@ -349,12 +382,11 @@ npm test
 
 ## 使用边界
 
-SiteWrap 只用于**有权封装**的网站。
+SiteWrap **只需要一个网址**即可开始，不要求授权证明或资料表；但以下行为禁止：
 
-禁止：
-
-- 未授权仿站、换皮、批量抓取
 - 绕过登录、验证码、付费墙、DRM、访问控制
+- 采集密码、Cookie、Token 或非用户主动下载的私有数据
+- 冒充第三方官方产品对外分发、仿站换皮、批量抓取
 - 关闭 Electron 隔离或 HTTPS 校验
 - 自动下载服务器全部数据
 - 静默覆盖文件、半成品标记已保存
@@ -366,4 +398,4 @@ SiteWrap 只用于**有权封装**的网站。
 ## 许可
 
 当前为私有预览仓库，**All rights reserved**。  
-在明确添加开源许可证之前，不授予复制、分发或商业再许可权利。若计划公开发布，请先确定 License 并移除案例中的内部标识。
+在明确添加开源许可证之前，不授予复制、分发或商业再许可权利。

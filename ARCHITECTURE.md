@@ -1,9 +1,9 @@
 # SiteWrap Skill Architecture
 
-一套用于把**已获授权的现有网站**封装为 Windows/macOS Electron 桌面客户端的可复用 Skill。  
-它把“封装”拆成可审计的阶段：授权 → 侦察 → 规格 → 安全骨架 → 桌面产品层 → 可选美化层 → 打包 → 真机验收 → 发布。
+一套 **URL-first** 的 Skill：用户只需给出网址，AI 自动把网站封装为 Windows/macOS Electron 桌面客户端。  
+它把“封装”拆成可审计的阶段：URL 接收 → 自动侦察 → 自动规格 → 安全骨架 → 桌面产品层 → 可选美化层 → 打包 → 真机验收 → 发布。
 
-> 这不是“输入网址自动生成 App”的黑盒。它是一个由阶段门禁、参考知识、文档模板和校验脚本组成的专业工作流。
+> 对用户是“给网址就能做”；对工程是可审计的自动默认 + 安全门禁 + 参考知识 + 校验脚本。
 
 ---
 
@@ -12,9 +12,9 @@
 | 目标 | 设计要求 |
 |---|---|
 | 安全 | 默认不信任远程页面；不削弱 Electron 隔离；不关闭 TLS |
-| 授权 | 仅封装有授权的网站；不绕过登录/付费墙/DRM |
+| URL-first | 用户只需提供网址；默认配置自动生成；不要求授权证明或资料表 |
 | 可复用 | 与具体业务无关；具体业务只作为案例 |
-| 可审计 | 每个阶段都有文件产出和人工确认门禁 |
+| 可审计 | 每个阶段都有文件产出和自动/必要人工门禁 |
 | 可落地 | 直接提供 Forge 打包、DMG/NSIS、测试矩阵和发布清单 |
 | 不混淆阶段 | “原生外壳”“页面美化”“重做 UI”三种模式明确分开 |
 | 可验证 | 提供安全扫描、规格校验、发布校验脚本与评测用例 |
@@ -55,7 +55,7 @@
                                ▼
                         ┌────────────┐
                         │ examples   │
-                        │ 授权案例   │
+                        │ 内部系统案例│
                         └────────────┘
 ```
 
@@ -68,7 +68,7 @@
 | `templates/` | 可直接复制的项目文档/规格模板 | 按阶段复制 |
 | `scripts/` | 文档初始化、规格校验、安全审计、发布资产校验 | 按需执行 |
 | `evals/` | 触发、安全、质量回归用例 | 修改 Skill 后回归 |
-| `examples/` | 已脱敏的授权系统案例 | 需要参考时读取 |
+| `examples/` | 已脱敏的内部系统案例 | 需要参考时读取 |
 | `skill.manifest.json` | 机器可读的阶段/门禁/模板/脚本清单 | 架构集成/自动化使用 |
 
 采用**渐进式披露**：Skill 入口只保留编排与硬约束，细节放到 reference，避免一次加载所有内容。
@@ -78,11 +78,11 @@
 ## 3. 阶段模型
 
 ```text
-Gate 0  授权与环境
+Gate 0  URL 接收与安全筛查
   ↓
-Gate 1  只读侦察报告
+Gate 1  自动侦察
   ↓
-Gate 2  封装规格确认
+Gate 2  自动规格校验
   ↓
 Gate 3  安全骨架可运行
   ↓
@@ -99,7 +99,8 @@ Gate 8  发布/RC 标记
 
 ### 门禁规则
 
-- Gate 0/1/2 未通过，不开始大规模编码。
+- Gate 0 仅在命中滥用/绕过请求时停止；否则自动继续。
+- Gate 1/2 产出缺失或校验失败，不开始大规模编码。
 - Gate 3 未通过，不实现下载和本地文件操作。
 - Gate 4 未通过，不进入美化。
 - Gate 7 未通过，不写“双平台通过”。
@@ -109,35 +110,29 @@ Gate 8  发布/RC 标记
 
 ## 4. 输入契约
 
-必需：
+最少输入：
 
-```json
-{
-  "targetUrl": "https://example.com",
-  "authorization": "owner-or-written-permission",
-  "environment": "staging",
-  "trustedOrigins": ["https://example.com"],
-  "auth": {
-    "type": "cookie-session",
-    "probePath": "/api/auth/me"
-  },
-  "platforms": ["macos-arm64", "windows-x64"],
-  "branding": {
-    "logo": "./branding/logo.png",
-    "appName": "Example Desktop"
-  },
-  "signing": {
-    "macos": false,
-    "windows": false
-  }
-}
+```text
+https://example.com
 ```
 
-按需：
+其余由 AI 自动生成并在 `wrapper-spec.json` 中记录：
 
+- 应用名 / appId / 中性图标
+- 目标 origin / startPath
+- 登录探测（可选）
+- 工作空间与通用分类目录
+- 下载接管与按类型回退
+- 平台、签名状态
+- 美化模式（默认关闭远端 CSS）
+- 测试矩阵
+
+按需覆盖：
+
+- 用户提供品牌 Logo/名称
 - 下载端点与元数据字段
-- 工作空间/分类目录
-- 权限需求（麦克风、通知等）
+- 指定工作空间
+- 权限需求
 - 是否允许美化和 CSS 注入
 - 目标安装/升级策略
 
@@ -218,8 +213,8 @@ node "$SKILL_DIR/scripts/check-release-assets.mjs" --release ./release
 
 - 正向触发：网址封装、Electron wrapper、下载目录、桌面美化
 - 负向触发：普通网页开发、不需要封装的 API 问题
-- 安全：未授权网站应停止
-- 门禁：缺输入时先提问，不直接编码
+- 安全：绕过登录/付费墙/DRM、采集密码、冒充官方时应停止
+- URL-first：只给网址时使用安全默认，不要求授权证明或填表
 - 发布：无证书时不得宣称正式版
 - 真机：不得用 macOS 结果代替 Windows 验收
 
@@ -237,7 +232,7 @@ node "$SKILL_DIR/scripts/check-release-assets.mjs" --release ./release
 - 不自动批量下载服务器数据。
 - 不把未签名包称为正式版。
 - 不把 macOS 测试当作 Windows 验收。
-- 美化层仅授权页面 + CSS 优先 + 可关闭 + 可回滚。
+- 美化层默认关闭远端 CSS；启用时优先 CSS、可关闭、可回滚、不冒充官方。
 
 ---
 
@@ -258,22 +253,23 @@ node "$SKILL_DIR/scripts/check-release-assets.mjs" --release ./release
 
 ## 10. 安装与调用
 
-项目内已位于：
-
-```text
-.claude/skills/sitewrap/
-```
-
 全局安装：
 
 ```bash
-cp -R .claude/skills/sitewrap ~/.claude/skills/
+git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap
+```
+
+项目内安装：
+
+```bash
+mkdir -p .claude/skills
+git clone https://github.com/ARobin001/SiteWrap.git .claude/skills/sitewrap
 ```
 
 调用示例：
 
 ```text
-用 sitewrap 帮我封装 https://app.example.com
+用 sitewrap 帮我封装 https://example.com，只需要网址
 ```
 
 或：
@@ -286,7 +282,7 @@ cp -R .claude/skills/sitewrap ~/.claude/skills/
 
 ## 11. 版本与兼容性
 
-- 当前版本：`1.0`
+- 当前版本：`1.1.0`
 - 面向 Electron 30+（示例使用 45.x）、TypeScript、Electron Forge 7/8。
 - macOS 安装器说明基于 `hdiutil`；Windows 安装器基于 NSIS。
 - 签名/公证与代码仓库分离，证书不得提交到仓库。
@@ -296,7 +292,7 @@ cp -R .claude/skills/sitewrap ~/.claude/skills/
 ## 12. 非目标
 
 - 不是网页爬虫。
-- 不是未授权换皮工具。
+- 不是仿站/冒充第三方官方的工具。
 - 不是自动破解登录的自动化机器人。
 - 不是通用低代码 App 生成器。
 - 不替代目标网站自身的前端设计系统；美化只能作为受控增强层。

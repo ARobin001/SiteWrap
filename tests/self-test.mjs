@@ -87,7 +87,7 @@ check('required repository files exist', () => {
     'templates/wrapper-spec.example.json',
     'scripts/validate-wrapper-spec.mjs',
     'evals/cases.json',
-    'examples/case-study-authorized-system.md'
+    'examples/case-study-internal-system.md'
   ]);
 });
 
@@ -103,11 +103,11 @@ check('version/name consistency', () => {
   const pkg = readJson('package.json');
   const manifest = readJson('skill.manifest.json');
   const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
-  assert.equal(pkg.version, '1.0.0');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(pkg.version, '1.1.0');
+  assert.equal(manifest.version, '1.1.0');
   assert.equal(manifest.name, 'sitewrap');
   assert.match(skill, /^---\n[\s\S]*?name: sitewrap/m);
-  assert.match(skill, /version: "1\.0\.0"/);
+  assert.match(skill, /version: "1\.1\.0"/);
 });
 
 check('valid wrapper spec passes', () => {
@@ -154,11 +154,37 @@ check('document initialization produces the full starter pack', () => {
   }
 });
 
+check('URL-only initialization generates safe defaults', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sitewrap-url-'));
+  try {
+    const result = runNode('scripts/init-wrapper-docs.mjs', ['https://demo.example.com/app', '--output', tmp]);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const spec = JSON.parse(fs.readFileSync(path.join(tmp, 'wrapper-spec.json'), 'utf8'));
+    assert.equal(spec.target.baseUrl, 'https://demo.example.com');
+    assert.equal(spec.target.startPath, '/app');
+    assert.equal(spec.target.trustedOrigins[0], 'https://demo.example.com');
+    assert.equal(spec.app.name.length > 0, true);
+    assert.equal(spec.auth, undefined);
+    assert.deepEqual(spec.workspace.directories, [
+      '01_Documents', '02_Spreadsheets', '03_Presentations', '04_Images',
+      '05_Audio_Video', '06_Archives', '07_Uploads', '08_Other'
+    ]);
+    assert.equal(spec.downloads.metadataMode, 'filename');
+    assert.equal(spec.beautification.mode, 'off');
+    assert.equal(spec.packaging.signed.macos, false);
+    assert.equal(spec.packaging.signed.windows, false);
+    assert.ok(fs.existsSync(path.join(tmp, 'recon.md')));
+    assert.ok(fs.existsSync(path.join(tmp, 'wrapper-spec.md')));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 check('release checksum checker accepts a valid unsigned fixture', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sitewrap-release-'));
   try {
-    const dmg = path.join(tmp, 'Fixture-1.0.0-unsigned.dmg');
-    const exe = path.join(tmp, 'Fixture-Setup-1.0.0-unsigned.exe');
+    const dmg = path.join(tmp, 'Fixture-1.1.0-unsigned.dmg');
+    const exe = path.join(tmp, 'Fixture-Setup-1.1.0-unsigned.exe');
     fs.writeFileSync(dmg, 'fixture-dmg');
     fs.writeFileSync(exe, 'fixture-exe');
     const lines = [dmg, exe].map((file) => {

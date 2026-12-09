@@ -5,16 +5,44 @@ import { fileURLToPath } from 'node:url';
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const getArg = (name, fallback = '') => {
-  const idx = args.indexOf(name);
-  return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
-};
+const options = new Map();
+const positional = [];
+for (let i = 0; i < args.length; i += 1) {
+  const arg = args[i];
+  if (arg.startsWith('--')) {
+    const next = args[i + 1];
+    if (next && !next.startsWith('--')) {
+      options.set(arg, next);
+      i += 1;
+    } else {
+      options.set(arg, true);
+    }
+  } else {
+    positional.push(arg);
+  }
+}
+const option = (name, fallback = '') => (options.has(name) ? options.get(name) : fallback);
 
-const output = path.resolve(getArg('--output', 'docs/wrapper'));
-const appName = getArg('--app-name', 'ExampleDesktop');
-const displayName = getArg('--display-name', appName);
-const url = getArg('--url', 'https://app.example.com');
-const force = args.includes('--force');
+const output = path.resolve(option('--output', 'docs/wrapper'));
+const rawUrl = String(option('--url', positional[0] || 'https://example.com')).trim();
+const normalizedUrl = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+let parsedUrl;
+try {
+  parsedUrl = new URL(normalizedUrl);
+} catch {
+  console.error(`Invalid URL: ${rawUrl}`);
+  process.exit(2);
+}
+const host = parsedUrl.hostname.replace(/^www\./, '');
+const fallbackName = host
+  .split(/[^a-zA-Z0-9]+/)
+  .filter(Boolean)
+  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+  .join('') || 'SiteWrapApp';
+const appName = String(option('--app-name', fallbackName));
+const displayName = String(option('--display-name', host ? `${host} Desktop` : appName));
+const url = parsedUrl.toString();
+const force = options.has('--force');
 
 const docs = [
   ['templates/recon-report.md', 'recon.md'],
@@ -47,18 +75,41 @@ if (fs.existsSync(jsonTarget) && !force) {
   const spec = JSON.parse(fs.readFileSync(path.join(skillRoot, 'templates/wrapper-spec.example.json'), 'utf8'));
   spec.app.name = appName;
   spec.app.displayName = displayName;
-  spec.target.baseUrl = url;
-  spec.target.trustedOrigins = [new URL(url).origin];
-  spec.workspace.appFolder = displayName;
+  spec.app.appId = `com.sitewrap.${host.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'app'}`;
+  spec.app.branding = { logoPath: null, iconBasePath: 'assets/icons/icon' };
+  spec.target.environment = parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1' ? 'local' : 'custom';
+  spec.target.baseUrl = parsedUrl.origin;
+  spec.target.startPath = `${parsedUrl.pathname || '/'}${parsedUrl.search || ''}`;
+  spec.target.trustedOrigins = [parsedUrl.origin];
+  delete spec.auth;
+  spec.workspace.appFolder = appName;
+  spec.workspace.directories = [
+    '01_Documents',
+    '02_Spreadsheets',
+    '03_Presentations',
+    '04_Images',
+    '05_Audio_Video',
+    '06_Archives',
+    '07_Uploads',
+    '08_Other'
+  ];
+  spec.downloads.allowedOrigins = [parsedUrl.origin];
+  spec.downloads.metadataMode = 'filename';
+  spec.downloads.autoClassify = true;
+  spec.downloads.askEveryTimeDefault = false;
+  spec.beautification.mode = 'off';
+  spec.beautification.themePath = null;
+  spec.beautification.toggleable = true;
+  spec.packaging.signed = { macos: false, windows: false };
   fs.writeFileSync(jsonTarget, JSON.stringify(spec, null, 2) + '\n');
   console.log(`WROTE ${jsonTarget}`);
 }
 
-console.log('\nNext:');
-console.log('1. Complete docs/wrapper/recon.md (authorization, login, downloads, permissions).');
-console.log('2. Complete docs/wrapper/wrapper-spec.json and set authorization.confirmed=true.');
+console.log('\nURL-first defaults created.');
+console.log('1. AI: inspect the URL and complete docs/wrapper/recon.md.');
+console.log('2. AI: adjust docs/wrapper/wrapper-spec.json if recon shows different auth/download behavior.');
 const relativeSkill = path.relative(process.cwd(), skillRoot) || '.';
 console.log(
-  `3. Run: node "${path.join(relativeSkill, 'scripts', 'validate-wrapper-spec.mjs')}" docs/wrapper/wrapper-spec.json`
+  `3. Validate: node "${path.join(relativeSkill, 'scripts', 'validate-wrapper-spec.mjs')}" docs/wrapper/wrapper-spec.json`
 );
-console.log('4. Get user confirmation before implementation.');
+console.log('4. Continue implementation without an authorization form.');

@@ -1,11 +1,12 @@
 # Contributing
 
 SiteWrap is a safety-first workflow. Changes that make wrapping easier at the cost
-of authorization or security will be rejected.
+of security or access-control boundaries will be rejected.
 
 ## Before opening a PR
 
-- [ ] The change preserves authorization and safety gates.
+- [ ] The change preserves the URL-first flow and the safety gates.
+- [ ] The change does not require an authorization proof/questionnaire for ordinary wrapping.
 - [ ] No secrets, customer data, internal paths, or signing material are included.
 - [ ] New template/reference links resolve.
 - [ ] `npm test` passes locally.
@@ -29,7 +30,9 @@ This runs the repository self-test:
 
 ## Hard invariants
 
+- Do not add an authorization-proof questionnaire; SiteWrap is URL-first.
 - Do not add a mode that disables Electron isolation or TLS verification.
+- Do not add credential, cookie, or token harvesting.
 - Do not add automatic bulk download of server data.
 - Do not add silent overwrite behavior.
 - Do not add unlicensed third-party assets.

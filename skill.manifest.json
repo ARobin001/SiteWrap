@@ -1,23 +1,35 @@
 {
   "name": "sitewrap",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "private-preview",
   "entrypoint": "SKILL.md",
   "architecture": "README.md",
-  "purpose": "Stage-gated, security-first workflow for wrapping authorized websites into Electron desktop clients.",
+  "purpose": "URL-first, stage-gated workflow for wrapping websites into Electron desktop clients.",
   "gates": [
     {
       "id": "G0",
-      "name": "authorization-and-environment",
-      "blocking": true,
-      "outputs": ["authorization confirmation"]
+      "name": "url-intake-and-safety-screen",
+      "blocking": false,
+      "outputs": [
+        "URL and generated defaults"
+      ],
+      "stopConditions": [
+        "authentication/paywall/DRM bypass",
+        "credential or private-data harvesting",
+        "third-party impersonation",
+        "bulk scraping"
+      ]
     },
     {
       "id": "G1",
       "name": "read-only-recon",
       "blocking": true,
-      "references": ["references/01-recon-playbook.md"],
-      "outputs": ["docs/wrapper/recon.md"]
+      "references": [
+        "references/01-recon-playbook.md"
+      ],
+      "outputs": [
+        "docs/wrapper/recon.md"
+      ]
     },
     {
       "id": "G2",
@@ -31,46 +43,66 @@
         "docs/wrapper/wrapper-spec.md",
         "docs/wrapper/wrapper-spec.json"
       ],
-      "validators": ["scripts/validate-wrapper-spec.mjs"]
+      "validators": [
+        "scripts/validate-wrapper-spec.mjs"
+      ]
     },
     {
       "id": "G3",
       "name": "security-skeleton",
       "blocking": true,
-      "references": ["references/02-security-baseline.md"],
-      "validators": ["scripts/audit-electron-security.mjs"]
+      "references": [
+        "references/02-security-baseline.md"
+      ],
+      "validators": [
+        "scripts/audit-electron-security.mjs"
+      ]
     },
     {
       "id": "G4",
       "name": "accounts-workspace-downloads",
       "blocking": true,
-      "references": ["references/04-download-workspace.md"]
+      "references": [
+        "references/04-download-workspace.md"
+      ]
     },
     {
       "id": "G5",
       "name": "desktop-shell",
       "blocking": true,
-      "references": ["references/03-desktop-shell.md"]
+      "references": [
+        "references/03-desktop-shell.md"
+      ]
     },
     {
       "id": "G6",
       "name": "optional-beautification",
       "blocking": false,
-      "references": ["references/05-beautification-layer.md"]
+      "references": [
+        "references/05-beautification-layer.md"
+      ]
     },
     {
       "id": "G7",
       "name": "packaging",
       "blocking": true,
-      "references": ["references/06-packaging-release.md"],
-      "validators": ["scripts/check-release-assets.mjs"]
+      "references": [
+        "references/06-packaging-release.md"
+      ],
+      "validators": [
+        "scripts/check-release-assets.mjs"
+      ]
     },
     {
       "id": "G8",
       "name": "real-machine-acceptance",
       "blocking": true,
-      "references": ["references/07-acceptance-matrix.md"],
-      "outputs": ["docs/wrapper/acceptance.md"]
+      "references": [
+        "references/07-acceptance-matrix.md"
+      ],
+      "outputs": [
+        "docs/wrapper/acceptance.md"
+      ]
     }
   ],
   "references": [
@@ -97,15 +129,21 @@
     "scripts/audit-electron-security.mjs",
     "scripts/check-release-assets.mjs"
   ],
-  "evals": ["evals/cases.json", "evals/README.md"],
-  "examples": ["examples/case-study-authorized-system.md"],
+  "evals": [
+    "evals/cases.json",
+    "evals/README.md"
+  ],
+  "examples": [
+    "examples/case-study-internal-system.md"
+  ],
   "hardRules": [
-    "Do not wrap unauthorized websites.",
+    "Require only a URL; do not ask for authorization proof or questionnaires.",
     "Do not bypass authentication, paywalls, DRM, or access controls.",
     "Do not disable contextIsolation, sandbox, webSecurity, or TLS verification.",
     "Do not expose Node or filesystem APIs to remote pages.",
     "Do not silently overwrite files or mark incomplete downloads as saved.",
     "Do not claim a signed production release without signing credentials.",
-    "Do not claim Windows acceptance without Windows real-machine testing."
+    "Do not claim Windows acceptance without Windows real-machine testing.",
+    "Do not impersonate third-party official products or redistribute branded wrappers without rights."
   ]
 }

@@ -1,9 +1,9 @@
 {
   "name": "sitewrap-skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "SiteWrap — a stage-gated skill for wrapping authorized websites into Electron desktop clients.",
+  "description": "SiteWrap — a URL-first skill for wrapping websites into Electron desktop clients with safety guardrails.",
   "scripts": {
     "test": "node tests/self-test.mjs",
     "validate": "node tests/self-test.mjs"

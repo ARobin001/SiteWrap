@@ -13,18 +13,9 @@
     "environment": "staging",
     "baseUrl": "https://app.example.com",
     "startPath": "/",
-    "trustedOrigins": ["https://app.example.com"]
-  },
-  "authorization": {
-    "confirmed": false,
-    "basis": "REPLACE_WITH_AUTHORIZATION_BASIS",
-    "brandingAuthorized": false
-  },
-  "auth": {
-    "type": "cookie-session",
-    "loginPath": "/login",
-    "probePath": "/api/auth/me",
-    "stableAccountIdField": "id"
+    "trustedOrigins": [
+      "https://app.example.com"
+    ]
   },
   "workspace": {
     "enabled": true,
@@ -43,7 +34,9 @@
   },
   "downloads": {
     "enabled": true,
-    "allowedOrigins": ["https://app.example.com"],
+    "allowedOrigins": [
+      "https://app.example.com"
+    ],
     "metadataMode": "api",
     "askEveryTimeDefault": false,
     "autoClassify": true,
@@ -61,8 +54,13 @@
     "toggleable": true
   },
   "packaging": {
-    "macosArch": ["arm64", "x64"],
-    "windowsArch": ["x64"],
+    "macosArch": [
+      "arm64",
+      "x64"
+    ],
+    "windowsArch": [
+      "x64"
+    ],
     "signed": {
       "macos": false,
       "windows": false
