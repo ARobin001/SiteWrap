@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "app": {
+    "name": "ExampleDesktop",
+    "displayName": "Example Desktop",
+    "appId": "com.example.desktop",
+    "branding": {
+      "logoPath": "assets/branding/logo.png",
+      "iconBasePath": "assets/icons/icon"
+    }
+  },
+  "target": {
+    "environment": "staging",
+    "baseUrl": "https://app.example.com",
+    "startPath": "/",
+    "trustedOrigins": [
+      "https://app.example.com"
+    ]
+  },
+  "authorization": {
+    "confirmed": true,
+    "basis": "internal test fixture",
+    "brandingAuthorized": true
+  },
+  "auth": {
+    "type": "cookie-session",
+    "loginPath": "/login",
+    "probePath": "/api/auth/me",
+    "stableAccountIdField": "id"
+  },
+  "workspace": {
+    "enabled": true,
+    "rootMode": "documents",
+    "appFolder": "ExampleDesktop",
+    "directories": [
+      "01_Records",
+      "02_Plans",
+      "03_Reports",
+      "04_Data",
+      "05_Presentations",
+      "06_Publicity",
+      "07_Uploads",
+      "08_Other"
+    ]
+  },
+  "downloads": {
+    "enabled": true,
+    "allowedOrigins": [
+      "https://evil.example.com"
+    ],
+    "metadataMode": "api",
+    "askEveryTimeDefault": false,
+    "autoClassify": true,
+    "overwritePolicy": "number"
+  },
+  "permissions": {
+    "microphone": false,
+    "camera": false,
+    "screen": false,
+    "notifications": true
+  },
+  "beautification": {
+    "mode": "off",
+    "themePath": null,
+    "toggleable": true
+  },
+  "packaging": {
+    "macosArch": [
+      "arm64",
+      "x64"
+    ],
+    "windowsArch": [
+      "x64"
+    ],
+    "signed": {
+      "macos": false,
+      "windows": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+name: Validate SiteWrap
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Skill self-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check script syntax
+        run: |
+          for f in scripts/*.mjs tests/*.mjs; do node --check "$f"; done
+      - name: Run self-test
+        run: npm test

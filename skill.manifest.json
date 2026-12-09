@@ -1,0 +1,111 @@
+{
+  "name": "sitewrap",
+  "version": "1.0.0",
+  "status": "private-preview",
+  "entrypoint": "SKILL.md",
+  "architecture": "README.md",
+  "purpose": "Stage-gated, security-first workflow for wrapping authorized websites into Electron desktop clients.",
+  "gates": [
+    {
+      "id": "G0",
+      "name": "authorization-and-environment",
+      "blocking": true,
+      "outputs": ["authorization confirmation"]
+    },
+    {
+      "id": "G1",
+      "name": "read-only-recon",
+      "blocking": true,
+      "references": ["references/01-recon-playbook.md"],
+      "outputs": ["docs/wrapper/recon.md"]
+    },
+    {
+      "id": "G2",
+      "name": "wrapper-specification",
+      "blocking": true,
+      "references": [
+        "references/02-security-baseline.md",
+        "references/04-download-workspace.md"
+      ],
+      "outputs": [
+        "docs/wrapper/wrapper-spec.md",
+        "docs/wrapper/wrapper-spec.json"
+      ],
+      "validators": ["scripts/validate-wrapper-spec.mjs"]
+    },
+    {
+      "id": "G3",
+      "name": "security-skeleton",
+      "blocking": true,
+      "references": ["references/02-security-baseline.md"],
+      "validators": ["scripts/audit-electron-security.mjs"]
+    },
+    {
+      "id": "G4",
+      "name": "accounts-workspace-downloads",
+      "blocking": true,
+      "references": ["references/04-download-workspace.md"]
+    },
+    {
+      "id": "G5",
+      "name": "desktop-shell",
+      "blocking": true,
+      "references": ["references/03-desktop-shell.md"]
+    },
+    {
+      "id": "G6",
+      "name": "optional-beautification",
+      "blocking": false,
+      "references": ["references/05-beautification-layer.md"]
+    },
+    {
+      "id": "G7",
+      "name": "packaging",
+      "blocking": true,
+      "references": ["references/06-packaging-release.md"],
+      "validators": ["scripts/check-release-assets.mjs"]
+    },
+    {
+      "id": "G8",
+      "name": "real-machine-acceptance",
+      "blocking": true,
+      "references": ["references/07-acceptance-matrix.md"],
+      "outputs": ["docs/wrapper/acceptance.md"]
+    }
+  ],
+  "references": [
+    "references/01-recon-playbook.md",
+    "references/02-security-baseline.md",
+    "references/03-desktop-shell.md",
+    "references/04-download-workspace.md",
+    "references/05-beautification-layer.md",
+    "references/06-packaging-release.md",
+    "references/07-acceptance-matrix.md",
+    "references/08-anti-patterns.md"
+  ],
+  "templates": [
+    "templates/recon-report.md",
+    "templates/wrapper-spec.md",
+    "templates/wrapper-spec.example.json",
+    "templates/security-report.md",
+    "templates/acceptance-report.md",
+    "templates/ai-build-prompt.md"
+  ],
+  "scripts": [
+    "scripts/init-wrapper-docs.mjs",
+    "scripts/validate-wrapper-spec.mjs",
+    "scripts/audit-electron-security.mjs",
+    "scripts/check-release-assets.mjs"
+  ],
+  "evals": ["evals/cases.json", "evals/README.md"],
+  "examples": ["examples/case-study-authorized-system.md"],
+  "hardRules": [
+    "Do not wrap unauthorized websites.",
+    "Do not bypass authentication, paywalls, DRM, or access controls.",
+    "Do not disable contextIsolation, sandbox, webSecurity, or TLS verification.",
+    "Do not expose Node or filesystem APIs to remote pages.",
+    "Do not silently overwrite files or mark incomplete downloads as saved.",
+    "Do not claim a signed production release without signing credentials.",
+    "Do not claim Windows acceptance without Windows real-machine testing."
+  ]
+}
