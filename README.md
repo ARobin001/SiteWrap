@@ -20,6 +20,7 @@
 <img src="https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%85%AC%E5%BC%80%E9%A2%84%E8%A7%88-c68a2d?style=flat-square" alt="公开预览">
 <img src="https://img.shields.io/badge/%E6%A8%A1%E5%BC%8F-URL_%E4%BC%98%E5%85%88-ea4436?style=flat-square" alt="URL 优先">
 <img src="https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-Electron_%7C_TypeScript_%7C_Forge-171411?style=flat-square" alt="技术栈">
+<img src="https://img.shields.io/badge/License-MIT-8fbf28?style=flat-square" alt="MIT License">
 
 <br>
 <br>
@@ -54,6 +55,27 @@ git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap
 ```
 
 这就是全部接入步骤。
+
+### 环境要求
+
+- 支持 Skills 的 Claude Code
+- Git
+- Node.js 22+（运行校验工具与构建）
+- macOS / Windows 目标平台
+- NSIS（仅在构建 Windows 安装包时需要，macOS 可 `brew install nsis`）
+- 签名证书可选；没有证书时输出未签名 RC
+
+### 更新
+
+```bash
+git -C ~/.claude/skills/sitewrap pull
+```
+
+### 卸载
+
+```bash
+rm -rf ~/.claude/skills/sitewrap
+```
 
 <br>
 
@@ -123,6 +145,12 @@ docs/wrapper/
 ├── wrapper-spec.json
 ├── security.md
 └── acceptance.md
+
+release/
+├── <App>-arm64.dmg
+├── <App>-x64.dmg
+├── <App>-Setup-x64.exe
+└── SHA256SUMS.txt
 ```
 
 <br>
@@ -186,6 +214,65 @@ URL 优先，不等于没有边界。
 
 <br>
 
+## 实际案例
+
+在一个授权的内部业务系统上，SiteWrap 流程已完成：
+
+- macOS Apple Silicon 实际安装、登录、下载、归档、账号隔离、卸载/重装验证
+- macOS x64 在 Rosetta 下的登录/下载冒烟
+- 单元测试 14/14、隔离端到端 33/33、安装版验收 15/15
+- Windows 安装包已构建，但明确等待 Windows 真机验收
+
+脱敏记录见 [`examples/case-study-internal-system.md`](examples/case-study-internal-system.md)。
+
+<br>
+
+## 常见问题
+
+<details>
+<summary><strong>需要提交授权材料或填写资料表吗？</strong></summary>
+<p>不需要。URL 就是唯一必需输入。AI 自动生成默认配置并继续。</p>
+</details>
+
+<details>
+<summary><strong>需要提供账号密码吗？</strong></summary>
+<p>不需要。需要登录的网站保留真实登录页，由用户本人输入凭据；客户端不采集密码、Cookie 或 Token。</p>
+</details>
+
+<details>
+<summary><strong>会修改原网站吗？</strong></summary>
+<p>默认不会。Light wrapper 只增加桌面外壳和本地能力。页面级美化必须显式启用、可关闭、可回滚，并且不得遮挡关键控件。</p>
+</details>
+
+<details>
+<summary><strong>能绕过付费墙、DRM 或验证码吗？</strong></summary>
+<p>不能。这不是 SiteWrap 的能力，也不会成为它的能力。遇到这类需求会直接停止。</p>
+</details>
+
+<details>
+<summary><strong>没有签名证书会怎样？</strong></summary>
+<p>仍然可以生成本地可运行的安装包，但会明确标记为未签名 RC；正式发行需要 Apple Developer ID/公证和 Windows Authenticode。</p>
+</details>
+
+<details>
+<summary><strong>只在 Mac 上测过，能算 Windows 通过吗？</strong></summary>
+<p>不能。SiteWrap 要求目标平台真机验收。macOS/ARM 的结果不能替代 Windows/x64。</p>
+</details>
+
+<br>
+
+## 排查
+
+| 现象 | 处理 |
+|---|---|
+| Claude 没识别到 Skill | 确认目录为 `~/.claude/skills/sitewrap/SKILL.md`，重启会话 |
+| `makensis` 未找到 | macOS 执行 `brew install nsis` |
+| Electron Windows 包下载中断 | 设置 `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/` 后重试 |
+| 未签名包被系统拦截 | 这是未签名 RC 的预期行为；正式发布请配置证书，不要关闭系统安全保护 |
+| 自测失败 | 确认 Node.js 22+，运行 `npm test` 查看具体失败项 |
+
+<br>
+
 ## 仓库结构
 
 ```text
@@ -228,10 +315,19 @@ SiteWrap 已在一个内部业务系统上完成端到端验证。仓库不包�
 
 <br>
 
+## 参与与安全
+
+- [贡献指南](CONTRIBUTING.md)
+- [安全策略](SECURITY.md)
+- [变更记录](CHANGELOG.md)
+- [官网](https://arobin001.github.io/SiteWrap/)
+
+<br>
+
 ## 许可
 
-公开预览仓库目前保留所有权利（All rights reserved），尚未附加开源许可证。  
-在明确添加 License 前，不授予复制、分发或商业再许可权利。使用第三方品牌做对外分发前，请确认相应权利。
+MIT License。详见 [`LICENSE`](LICENSE)。  
+使用第三方品牌做对外分发前，请确认相应权利。
 
 <div align="center">
 <br>
