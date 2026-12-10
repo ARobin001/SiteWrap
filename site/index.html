@@ -228,104 +228,97 @@
          ===================================================================== -->
     <section class="pt-11 pb-16 sm:pt-14 sm:pb-24 border-b border-hairline">
       <div class="max-w-7xl mx-auto px-4 sm:px-8">
-        <!-- 顶部标语与主标题 -->
-        <div class="w-full space-y-4 cq-heading">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-hairline text-xs font-mono text-brass">
-              <span class="w-2 h-2 rounded-full bg-vermilion"></span>
-              Claude Code Skill · Electron + TypeScript + Forge · MIT
-            </span>
-            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-secondary">
-              按 <kbd class="keycap">T</kbd> 切换暗色/亮色
-            </span>
-          </div>
-
-          <!-- 单行主标题 -->
-          <h1 class="text-[clamp(1.25rem,4.35cqi,3.15rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap leading-tight">
-            一个网址，一行指令，<span class="text-vermilion">秒变桌面应用！</span>
-          </h1>
-
-          <!-- 均衡两行引导文案（无孤立尾字） -->
-          <p class="text-[15px] sm:text-base text-secondary leading-relaxed max-w-4xl">
-            <strong class="text-ink font-semibold">不填表、不接触密码、不重写前端。</strong>
-            在 Claude Code 中输入一条网址，自动完成网页侦察、沙箱隔离与桌面外壳封装，直接构建可安装的 macOS 与 Windows 客户端。
-          </p>
-        </div>
-
-        <!-- 两步快速上手指令条 -->
-        <div class="mt-8 relative rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-hairline">
-            <!-- Step 1 -->
-            <div class="sm:col-span-7 min-w-0 p-3 min-[700px]:p-4 xl:p-6 flex flex-col justify-between gap-3.5">
-              <div class="flex items-center justify-between gap-1.5 min-[900px]:gap-2">
-                <div class="flex items-center gap-1.5 min-[900px]:gap-2 min-w-0">
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-card border border-hairline text-xs font-mono font-bold text-ink">
-                    步骤 01
-                  </span>
-                  <span class="text-xs text-secondary truncate">安装 Skill 到本地目录</span>
-                </div>
-                <button type="button" id="copy-step1-btn"
-                        class="shrink-0 px-2.5 min-[900px]:px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-card hover:bg-vermilion hover:text-white text-ink border border-hairline transition-colors">
-                  复制命令
-                </button>
+        <div class="grid grid-cols-1 min-[1200px]:grid-cols-12 gap-8 items-stretch">
+          <!-- 左栏：标题、说明与两步快速开始 -->
+          <div class="min-[1200px]:col-span-5 min-w-0 flex flex-col">
+            <!-- 顶部标语与主标题 -->
+            <div class="w-full space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-hairline text-xs font-mono text-brass">
+                  <span class="w-2 h-2 rounded-full bg-vermilion"></span>
+                  Claude Code Skill · Electron + TypeScript + Forge · MIT
+                </span>
               </div>
-              <div class="p-2.5 min-[900px]:p-3 xl:p-3.5 rounded-2xl bg-card border border-hairline overflow-x-auto">
-                <code class="text-xs xl:text-[13px] font-mono text-ink whitespace-normal">git clone https://github.com/<wbr>ARobin001/<wbr>SiteWrap.git ~/.claude/skills/sitewrap</code>
-              </div>
+
+              <h1 class="text-[clamp(1.75rem,5vw,3rem)] min-[1200px]:text-[clamp(1.9rem,2.8vw,2.6rem)] font-extrabold tracking-tight text-ink leading-tight">
+                一个网址，一行指令，<span class="text-vermilion whitespace-nowrap">秒变桌面应用！</span>
+              </h1>
+
+              <p class="text-[15px] sm:text-base text-secondary leading-relaxed">
+                <strong class="text-ink font-semibold">不填表、不接触密码、不重写前端。</strong>
+                在 Claude Code 中输入一条网址，自动完成网页侦察、沙箱隔离与桌面外壳封装，直接构建可安装的 macOS 与 Windows 客户端。
+              </p>
             </div>
 
-            <!-- Step 2 -->
-            <div class="sm:col-span-5 min-w-0 p-3 min-[700px]:p-4 xl:p-6 flex flex-col justify-between gap-3.5 bg-card/40">
-              <div class="flex items-center justify-between gap-1.5 min-[900px]:gap-2">
-                <div class="flex items-center gap-1.5 min-[900px]:gap-2 min-w-0">
-                  <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-vermilion/15 border border-vermilion/30 text-xs font-mono font-bold text-vermilion">
-                    步骤 02
-                  </span>
-                  <span class="text-xs text-secondary truncate">输入网址<span class="hidden min-[900px]:inline">，开始封装</span></span>
+            <!-- 两步快速上手指令条（左栏内上下排列） -->
+            <div class="mt-8 rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden min-[1200px]:flex-1 min-[1200px]:flex min-[1200px]:flex-col">
+              <div class="divide-y divide-hairline min-[1200px]:flex-1 min-[1200px]:flex min-[1200px]:flex-col">
+                <!-- Step 1 -->
+                <div class="min-w-0 p-4 xl:p-5 flex flex-col justify-between gap-3.5 min-[1200px]:flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-card border border-hairline text-xs font-mono font-bold text-ink">
+                        步骤 01
+                      </span>
+                      <span class="text-xs text-secondary truncate">安装 Skill 到本地目录</span>
+                    </div>
+                    <button type="button" id="copy-step1-btn"
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-card hover:bg-vermilion hover:text-white text-ink border border-hairline transition-colors">
+                      复制命令
+                    </button>
+                  </div>
+                  <div class="p-3 xl:p-3.5 rounded-2xl bg-card border border-hairline overflow-x-auto">
+                    <code class="text-xs xl:text-[13px] font-mono text-ink whitespace-normal">git clone https://github.com/<wbr>ARobin001/<wbr>SiteWrap.git ~/.claude/skills/sitewrap</code>
+                  </div>
                 </div>
-                <button type="button" id="copy-step2-btn"
-                        class="shrink-0 px-2.5 min-[900px]:px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
-                  复制指令
-                </button>
-              </div>
-              <div class="p-2.5 min-[900px]:p-3 xl:p-3.5 rounded-2xl bg-card border border-hairline focus-within:border-vermilion flex items-center gap-1.5 min-[900px]:gap-2 transition-colors">
-                <span class="font-mono text-xs xl:text-[13px] font-bold text-olive shrink-0">/sitewrap</span>
-                <input id="global-url-input" type="text" value="https://linear.app"
-                       aria-label="目标网址"
-                       placeholder="https://your-app.com"
-                       class="w-full min-w-0 bg-transparent font-mono text-xs xl:text-[13px] text-ink placeholder:text-secondary/50 focus:outline-none" />
+
+                <!-- Step 2 -->
+                <div class="min-w-0 p-4 xl:p-5 flex flex-col justify-between gap-3.5 bg-card/40 min-[1200px]:flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-vermilion/15 border border-vermilion/30 text-xs font-mono font-bold text-vermilion">
+                        步骤 02
+                      </span>
+                      <span class="text-xs text-secondary truncate">输入网址，开始封装</span>
+                    </div>
+                    <button type="button" id="copy-step2-btn"
+                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                      复制指令
+                    </button>
+                  </div>
+                  <div class="p-3 xl:p-3.5 rounded-2xl bg-card border border-hairline focus-within:border-vermilion flex items-center gap-2 transition-colors">
+                    <span class="font-mono text-xs xl:text-[13px] font-bold text-olive shrink-0">/sitewrap</span>
+                    <input id="global-url-input" type="text" value="https://linear.app"
+                           aria-label="目标网址"
+                           placeholder="https://your-app.com"
+                           class="w-full min-w-0 bg-transparent font-mono text-xs xl:text-[13px] text-ink placeholder:text-secondary/50 focus:outline-none" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 左右两步之间的流程箭头（桌面端） -->
-          <div aria-hidden="true"
-               class="hidden sm:flex pointer-events-none absolute top-1/2 left-[58.333333%] -translate-x-1/2 -translate-y-1/2 z-10 h-7 w-7 items-center justify-center rounded-full bg-elevated border border-hairline text-vermilion shadow-md">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- =================================================================
-             全宽高清 3D 空间封装流水线 (#pipeline-3d)
-             ================================================================= -->
-        <div id="pipeline-3d" class="mt-10 scroll-mt-20">
+          <!-- 右栏：3D 封装流水线 -->
+          <div class="min-[1200px]:col-span-7 min-w-0">
+            <!-- =================================================================
+                 高清 3D 空间封装流水线 (#pipeline-3d)
+                 ================================================================= -->
+            <div id="pipeline-3d" class="scroll-mt-20">
           <div class="rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden">
             <!-- 顶部步骤跳转条 -->
-            <div class="px-4 sm:px-6 py-3.5 border-b border-hairline bg-card/75 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-hairline bg-card/75 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs min-[1200px]:text-[11px] font-mono">
               <button type="button" data-pipeline-step="1"
-                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border-2 border-vermilion text-left transition-all">
+                      class="pipeline-step-btn flex items-center justify-between px-4 min-[1200px]:px-3 py-2.5 rounded-xl bg-canvas border-2 border-vermilion text-left transition-all">
                 <span class="text-ink font-bold">① 读取网址信息</span>
                 <span class="step-badge text-vermilion font-semibold">站点 01</span>
               </button>
               <button type="button" data-pipeline-step="2"
-                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
+                      class="pipeline-step-btn flex items-center justify-between px-4 min-[1200px]:px-3 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
                 <span class="text-secondary font-medium">② 沙箱隔离与桌面壳</span>
                 <span class="step-badge text-secondary">站点 02</span>
               </button>
               <button type="button" data-pipeline-step="3"
-                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
+                      class="pipeline-step-btn flex items-center justify-between px-4 min-[1200px]:px-3 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
                 <span class="text-secondary font-medium">③ 打包 .dmg / .exe</span>
                 <span class="step-badge text-secondary">站点 03</span>
               </button>
@@ -421,6 +414,8 @@
                 </button>
               </div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
