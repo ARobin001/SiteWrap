@@ -1828,11 +1828,20 @@
         var camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 100);
 
         // 相机球坐标 + 焦点平滑过渡（自带鼠标与触控拖拽，零外部依赖）
+        function computeOverviewRadius() {
+          var w = wrapper.clientWidth || 960;
+          var h = wrapper.clientHeight || 500;
+          var aspect = w / h;
+          var halfWidth = 6.35;
+          var verticalHalfTan = Math.tan(17 * Math.PI / 180);
+          return Math.max(11.8, halfWidth / (verticalHalfTan * aspect));
+        }
+
         var camPresets = {
-          overview: { target: new THREE.Vector3(0, 0.15, 0), theta: 0, phi: 1.32, radius: 12.2 },
-          1: { target: new THREE.Vector3(-4.35, 0.15, 0), theta: 0.08, phi: 1.34, radius: 6.4 },
+          overview: { target: new THREE.Vector3(0, 0.15, 0), theta: 0, phi: 1.32, radius: computeOverviewRadius() },
+          1: { target: new THREE.Vector3(-3.7, 0.15, 0), theta: 0.08, phi: 1.34, radius: 6.4 },
           2: { target: new THREE.Vector3(0, 0.15, 0), theta: 0, phi: 1.34, radius: 6.2 },
-          3: { target: new THREE.Vector3(4.35, 0.2, 0), theta: -0.08, phi: 1.34, radius: 6.4 },
+          3: { target: new THREE.Vector3(3.7, 0.15, 0), theta: -0.08, phi: 1.34, radius: 6.4 },
         };
 
         var curTarget = camPresets.overview.target.clone();
@@ -1860,7 +1869,7 @@
           goalTarget.copy(p.target);
           goalTheta = p.theta;
           goalPhi = p.phi;
-          goalRadius = p.radius;
+          goalRadius = presetKey === 'overview' ? computeOverviewRadius() : p.radius;
         }
 
         // 鼠标与触摸拖拽旋转
@@ -2135,8 +2144,8 @@
 
         // STATION 01 (LEFT)
         var station1Group = new THREE.Group();
-        station1Group.position.set(-4.35, 0.15, 0);
-        station1Group.rotation.y = 0.22;
+        station1Group.position.set(-3.7, 0.15, 0);
+        station1Group.rotation.y = 0;
         scene.add(station1Group);
 
         var frameMat = new THREE.MeshStandardMaterial({
@@ -2144,12 +2153,12 @@
           metalness: 0.65,
           roughness: 0.28,
         });
-        station1Group.add(new THREE.Mesh(new THREE.BoxGeometry(2.75, 1.92, 0.14), frameMat));
+        station1Group.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.14), frameMat));
 
         var s1FaceMat = new THREE.MeshBasicMaterial({
           map: makeBrowserTexture(urlStr, theme === 'light'),
         });
-        var s1Face = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 1.82), s1FaceMat);
+        var s1Face = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 2.118), s1FaceMat);
         s1Face.position.z = 0.075;
         station1Group.add(s1Face);
 
@@ -2189,16 +2198,16 @@
 
         // STATION 03 (RIGHT)
         var station3Group = new THREE.Group();
-        station3Group.position.set(4.35, 0.2, 0);
-        station3Group.rotation.y = -0.22;
+        station3Group.position.set(3.7, 0.15, 0);
+        station3Group.rotation.y = 0;
         scene.add(station3Group);
 
-        station3Group.add(new THREE.Mesh(new THREE.BoxGeometry(3.15, 2.18, 0.16), frameMat));
+        station3Group.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.16), frameMat));
 
         var appScreenMat = new THREE.MeshBasicMaterial({
           map: makeDesktopAppTexture(appName, urlStr, theme === 'light'),
         });
-        var appScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.03, 2.06), appScreenMat);
+        var appScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 2.097), appScreenMat);
         appScreenMesh.position.z = 0.085;
         station3Group.add(appScreenMesh);
 
@@ -2219,21 +2228,21 @@
 
         // 光导纤维管与流光数据包
         var curveLeft = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(-2.9, 0.15, 0),
-          new THREE.Vector3(-2.05, 0.45, 0.24),
+          new THREE.Vector3(-2.1, 0.15, 0),
+          new THREE.Vector3(-1.68, 0.45, 0.24),
           new THREE.Vector3(-1.26, 0.15, 0),
         ]);
 
         var curveRightTop = new THREE.CatmullRomCurve3([
           new THREE.Vector3(1.26, 0.2, 0),
-          new THREE.Vector3(2.05, 0.62, 0.22),
-          new THREE.Vector3(2.75, 0.68, 0.1),
+          new THREE.Vector3(1.7, 0.58, 0.22),
+          new THREE.Vector3(2.1, 0.62, 0.1),
         ]);
 
         var curveRightBottom = new THREE.CatmullRomCurve3([
           new THREE.Vector3(1.26, 0.1, 0),
-          new THREE.Vector3(2.05, -0.36, -0.18),
-          new THREE.Vector3(2.75, -0.46, 0.1),
+          new THREE.Vector3(1.7, -0.36, -0.18),
+          new THREE.Vector3(2.1, -0.46, 0.1),
         ]);
 
         var tubeLeftMat = new THREE.MeshBasicMaterial({ color: 0xea4436, transparent: true, opacity: 0.78 });
@@ -2348,9 +2357,9 @@
         // 3D-to-2D 投影 HUD 标牌定位（安全区限制，绝不遮挡底栏）
         var projVec = new THREE.Vector3();
         var anchors = [
-          { el: hud1, world: new THREE.Vector3(-4.35, 1.38, 0) },
+          { el: hud1, world: new THREE.Vector3(-3.7, 1.55, 0) },
           { el: hud2, world: new THREE.Vector3(0, 1.72, 0) },
-          { el: hud3, world: new THREE.Vector3(4.35, 1.78, 0) },
+          { el: hud3, world: new THREE.Vector3(3.7, 1.55, 0) },
         ];
 
         function updateProjectedHUDs() {
@@ -2377,6 +2386,10 @@
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
+
+          var overviewActive = goalTarget.distanceTo(camPresets.overview.target) < 0.01;
+          camPresets.overview.radius = computeOverviewRadius();
+          if (overviewActive) goalRadius = camPresets.overview.radius;
         });
 
         var clock = new THREE.Clock();
@@ -2402,8 +2415,9 @@
             sandboxCube.rotation.y += delta * 0.85 * spin;
             sandboxCube.rotation.x = Math.sin(elapsed * 0.7) * 0.25;
 
-            station1Group.position.y = 0.15 + Math.sin(elapsed * 1.4) * 0.045;
-            station3Group.position.y = 0.20 + Math.cos(elapsed * 1.3) * 0.045;
+            var moduleBob = Math.sin(elapsed * 1.4) * 0.04;
+            station1Group.position.y = 0.15 + moduleBob;
+            station3Group.position.y = 0.15 + moduleBob;
             var badgeBob = Math.sin(elapsed * 1.7) * 0.05;
             dmgBadge.position.y = -1.5 + badgeBob;
             exeBadge.position.y = -1.5 + badgeBob;
