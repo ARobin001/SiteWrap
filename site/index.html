@@ -1,454 +1,2408 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" class="scroll-smooth">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SiteWrap — 一个网址，一个桌面应用</title>
-  <meta name="description" content="SiteWrap 是 URL 优先的 Claude Skill：给出一个网址，AI 自动完成侦察、安全封装、下载归档、安装包与验收。">
-  <meta name="theme-color" content="#0d0b09">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="SiteWrap — 一个网址，一个桌面应用">
-  <meta property="og:description" content="给一个网址，让 AI 交付安全、可安装、可美化的桌面客户端。">
-  <meta property="og:url" content="https://arobin001.github.io/SiteWrap/">
-  <meta property="og:image" content="https://arobin001.github.io/SiteWrap/assets/social-card.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SiteWrap — 一个网址，一个桌面应用">
-  <meta name="twitter:description" content="URL 优先的 Claude Skill：给网址，交付安全的 Electron 桌面客户端。">
-  <meta name="twitter:image" content="https://arobin001.github.io/SiteWrap/assets/social-card.png">
-  <link rel="canonical" href="https://arobin001.github.io/SiteWrap/">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteWrap — 一个网址，一行指令，秒变桌面应用！</title>
+  <meta name="description" content="不填表、不接触密码、不重写前端。在 Claude Code 中输入 /sitewrap 与任意网址，自动完成侦察、沙箱隔离与原生桌面外壳封装，直接交付 Mac / Windows 安装包。" />
+  <meta property="og:title" content="SiteWrap — 一个网址，一行指令，秒变桌面应用！" />
+  <meta property="og:description" content="把常用网页封装为独立桌面客户端，支持下载自动归档、多账号隔离与断网保护。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://arobin001.github.io/SiteWrap/" />
+
+  <!-- 内联 SVG 品牌 Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23110F0D'/%3E%3Crect x='4.5' y='4.5' width='23' height='23' rx='5.5' fill='none' stroke='%23F4F1EA' stroke-opacity='0.28' stroke-width='1.5'/%3E%3Ccircle cx='9.5' cy='9.5' r='1.6' fill='%23EA4436'/%3E%3Ccircle cx='14' cy='9.5' r='1.6' fill='%23D99B38'/%3E%3Ccircle cx='18.5' cy='9.5' r='1.6' fill='%238FBF28'/%3E%3Crect x='8' y='14' width='16' height='10' rx='2.5' fill='none' stroke='%23EA4436' stroke-width='2'/%3E%3Cpath d='M12 19H20' stroke='%23F4F1EA' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- 首屏主题预读，消除暗色/亮色切换闪烁 -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sitewrap-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 核心库（稳定全局加载，避免浏览器模块路径解析失败） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans SC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            elevated: 'var(--bg-elevated)',
+            card: 'var(--bg-card)',
+            hairline: 'var(--border-subtle)',
+            ink: 'var(--text-primary)',
+            secondary: 'var(--text-secondary)',
+            vermilion: '#EA4436',
+            vermilionHover: '#D3372A',
+            brass: '#D99B38',
+            olive: '#8FBF28',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       TEENAGE ENGINEERING × SWISS EDITORIAL DUAL THEME TOKENS
+       ===================================================================== */
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #110F0D;
+      --bg-nav: rgba(17, 15, 13, 0.88);
+      --bg-elevated: #1A1714;
+      --bg-card: #221E1A;
+      --border-subtle: rgba(244, 241, 234, 0.11);
+      --text-primary: #F4F1EA;
+      --text-secondary: #ABA398;
+      --shadow-hardware: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F4F1EA;
+      --bg-nav: rgba(244, 241, 234, 0.88);
+      --bg-elevated: #EBE6DC;
+      --bg-card: #FFFFFF;
+      --border-subtle: rgba(23, 20, 17, 0.12);
+      --text-primary: #171411;
+      --text-secondary: #5C554C;
+      --shadow-hardware: 0 20px 50px -20px rgba(23, 20, 17, 0.13);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 瑞士印刷质感噪点层 */
+    .noise-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    }
+
+    /* 防止长文本换行末尾出现 1–3 个孤立单字 */
+    p, .balanced-copy {
+      text-wrap: balance;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .nav-glass {
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hardware-shadow {
+      box-shadow: var(--shadow-hardware);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.45rem;
+      height: 1.45rem;
+      padding: 0 0.4rem;
+      border-radius: 0.375rem;
+      font-family: "JetBrains Mono", monospace;
+    /* 3D 投影 HUD 标牌定位（默认隐藏，避免未定位前遮挡底栏） */
+    .hud-tag {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      will-change: left, top, opacity;
+      z-index: 10;
+    }
+
+    /* 容器查询宽度基准，确保分屏与宽屏下主标题始终单行完整展示 */
+    .cq-heading {
+      container-type: inline-size;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body>
-  <a class="skip-link" href="#main">跳到主要内容</a>
+<body class="bg-canvas text-ink font-sans selection:bg-vermilion selection:text-white overflow-x-hidden">
+  <!-- 非阻塞纸纹颗粒层 -->
+  <div class="noise-grain" aria-hidden="true"></div>
 
-  <header class="site-header" id="siteHeader">
-    <div class="container nav-shell">
-      <a class="brand" href="./" aria-label="SiteWrap 首页">
-        <img src="./assets/sitewrap.svg" width="32" height="32" alt="">
-        <span>SiteWrap</span>
-        <span class="brand-tag">Claude Skill</span>
-      </a>
+  <!-- =====================================================================
+       STICKY TOP NAVIGATION
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-hairline nav-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+      <!-- 左侧：内联 SVG 标志 + SiteWrap + v1.1.0 徽章 -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <a href="#top" class="flex items-center gap-2.5 focus:outline-none">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--bg-card)" stroke="var(--text-primary)" stroke-width="1.5"/>
+            <path d="M2 8.5H26" stroke="var(--border-subtle)" stroke-width="1.2"/>
+            <circle cx="6" cy="5.25" r="1.2" fill="#EA4436"/>
+            <circle cx="9.4" cy="5.25" r="1.2" fill="#D99B38"/>
+            <circle cx="12.8" cy="5.25" r="1.2" fill="#8FBF28"/>
+            <rect x="6.5" y="12.2" width="15" height="9.3" rx="2.5" stroke="#EA4436" stroke-width="1.6"/>
+            <path d="M10.5 16.85H17.5" stroke="var(--text-primary)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="font-extrabold tracking-tight text-base text-ink">SiteWrap</span>
+        </a>
+        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-card border border-hairline text-brass">
+          v1.1.0
+        </span>
+      </div>
 
-      <nav class="nav-links" id="primaryNav" aria-label="主要导航">
-        <a href="#workflow">工作流</a>
-        <a href="#capabilities">能力</a>
-        <a href="#quickstart">快速开始</a>
-        <a href="#docs">文档</a>
-        <a href="#faq">常见问题</a>
+      <!-- 中间：平滑滚动链接 -->
+      <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-secondary">
+        <a href="#pipeline-3d" class="hover:text-ink transition-colors">3D 流水线</a>
+        <a href="#demo" class="hover:text-ink transition-colors">直观对比</a>
+        <a href="#features" class="hover:text-ink transition-colors">核心能力</a>
+        <a href="#workflow" class="hover:text-ink transition-colors">安装与交付</a>
       </nav>
 
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noreferrer">
-          GitHub
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <!-- 右侧：分段暗色/亮色切换器 + GitHub 外链 -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div role="group" aria-label="主题切换" class="inline-flex items-center p-0.5 rounded-full bg-card border border-hairline text-xs font-mono">
+          <button type="button" data-theme-btn="dark"
+                  class="theme-btn px-2.5 py-1 rounded-full transition-colors font-medium">
+            暗色
+          </button>
+          <button type="button" data-theme-btn="light"
+                  class="theme-btn px-2.5 py-1 rounded-full transition-colors font-medium">
+            亮色
+          </button>
+        </div>
+
+        <a href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span>GitHub ↗</span>
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="打开导航">
-          <span></span><span></span>
-        </button>
       </div>
     </div>
   </header>
 
-  <main id="main">
-    <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-gridline" aria-hidden="true"></div>
+  <main id="top">
+    <!-- =====================================================================
+         HERO & FULL-WIDTH HIGH-CLARITY 3D SPATIAL PIPELINE
+         ===================================================================== -->
+    <section class="pt-11 pb-16 sm:pt-14 sm:pb-24 border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <!-- 顶部标语与主标题 -->
+        <div class="w-full space-y-4 cq-heading">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-hairline text-xs font-mono text-brass">
+              <span class="w-2 h-2 rounded-full bg-vermilion"></span>
+              Claude Code Skill · Electron + TypeScript + Forge · MIT
+            </span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-secondary">
+              按 <kbd class="keycap">T</kbd> 切换暗色/亮色
+            </span>
+          </div>
 
-      <div class="container hero-layout">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="live-dot"></span> URL 优先 · Claude Skill <span class="eyebrow-sep">/</span> v1.1.0</p>
-          <h1>把网址，<br><em>变成桌面应用。</em></h1>
-          <p class="hero-lede">给一个网址，让 AI 完成侦察、安全封装、下载归档与安装包交付。不填表、不交授权材料、不接触密码。</p>
+          <!-- 单行主标题 -->
+          <h1 class="text-[clamp(1.25rem,4.35cqi,3.15rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap leading-tight">
+            一个网址，一行指令，<span class="text-vermilion">秒变桌面应用！</span>
+          </h1>
 
-          <div class="command" role="group" aria-label="快速开始命令">
-            <span class="command-prompt">$</span>
-            <code id="heroCommand">/sitewrap https://your-app.com</code>
-            <button class="copy-button" type="button" data-copy="/sitewrap https://your-app.com" aria-label="复制命令">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6V4.8A1.8 1.8 0 0 0 10.2 3H4.8A1.8 1.8 0 0 0 3 4.8v5.4A1.8 1.8 0 0 0 4.8 12H6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>复制</span>
+          <!-- 均衡两行引导文案（无孤立尾字） -->
+          <p class="text-[15px] sm:text-base text-secondary leading-relaxed max-w-4xl">
+            <strong class="text-ink font-semibold">不填表、不接触密码、不重写前端。</strong>
+            在 Claude Code 中输入一条网址，自动完成网页侦察、沙箱隔离与桌面外壳封装，直接构建可安装的 macOS 与 Windows 客户端。
+          </p>
+        </div>
+
+        <!-- 两步快速上手指令条 -->
+        <div class="mt-8 rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
+            <!-- Step 1 -->
+            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-card border border-hairline text-xs font-mono font-bold text-ink">
+                    步骤 01
+                  </span>
+                  <span class="text-xs text-secondary">安装 Skill 到本地目录</span>
+                </div>
+                <button type="button" id="copy-step1-btn"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-card hover:bg-vermilion hover:text-white text-ink border border-hairline transition-colors">
+                  复制命令
+                </button>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-card border border-hairline overflow-x-auto">
+                <code class="text-xs sm:text-[13px] font-mono text-ink whitespace-nowrap">git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap</code>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-3.5 bg-card/40">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-vermilion/15 border border-vermilion/30 text-xs font-mono font-bold text-vermilion">
+                    步骤 02
+                  </span>
+                  <span class="text-xs text-secondary">在 Claude 中输入网址开始封装</span>
+                </div>
+                <button type="button" id="copy-step2-btn"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                  复制指令
+                </button>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-card border border-hairline focus-within:border-vermilion flex items-center gap-2 transition-colors">
+                <span class="font-mono text-xs sm:text-[13px] font-bold text-olive shrink-0">/sitewrap</span>
+                <input id="global-url-input" type="text" value="https://linear.app"
+                       aria-label="目标网址"
+                       placeholder="https://your-app.com"
+                       class="w-full min-w-0 bg-transparent font-mono text-xs sm:text-[13px] text-ink placeholder:text-secondary/50 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             全宽高清 3D 空间封装流水线 (#pipeline-3d)
+             ================================================================= -->
+        <div id="pipeline-3d" class="mt-10 scroll-mt-20">
+          <div class="rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden">
+            <!-- 顶部步骤跳转条 -->
+            <div class="px-4 sm:px-6 py-3.5 border-b border-hairline bg-card/75 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+              <button type="button" data-pipeline-step="1"
+                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border-2 border-vermilion text-left transition-all">
+                <span class="text-ink font-bold">① 读取网址信息</span>
+                <span class="step-badge text-vermilion font-semibold">站点 01</span>
+              </button>
+              <button type="button" data-pipeline-step="2"
+                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
+                <span class="text-secondary font-medium">② 沙箱隔离与桌面壳</span>
+                <span class="step-badge text-secondary">站点 02</span>
+              </button>
+              <button type="button" data-pipeline-step="3"
+                      class="pipeline-step-btn flex items-center justify-between px-4 py-2.5 rounded-xl bg-canvas border border-hairline text-left transition-all">
+                <span class="text-secondary font-medium">③ 打包 .dmg / .exe</span>
+                <span class="step-badge text-secondary">站点 03</span>
+              </button>
+            </div>
+
+            <!-- 3D 画布容器 -->
+            <div id="stage-3d-wrapper" class="relative w-full h-[460px] sm:h-[530px] select-none overflow-hidden">
+              <canvas id="canvas-3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+              <!-- 3 个清晰空间投影 HUD 标牌（可点击聚焦对应站点） -->
+              <button type="button" id="hud-station-1" data-pipeline-step="1"
+                      class="hud-tag hidden md:block text-left cursor-pointer focus:outline-none group">
+                <div class="px-3.5 py-2 rounded-2xl bg-card/95 border border-vermilion/60 group-hover:border-vermilion backdrop-blur-md shadow-xl">
+                  <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold text-vermilion">
+                    <span class="w-1.5 h-1.5 rounded-full bg-vermilion"></span>
+                    <span>01 · 输入网址</span>
+                  </div>
+                  <div id="hud-station-1-url" class="text-xs font-mono font-semibold text-ink truncate max-w-[190px] mt-0.5">https://linear.app</div>
+                </div>
+              </button>
+
+              <button type="button" id="hud-station-2" data-pipeline-step="2"
+                      class="hud-tag hidden md:block text-center cursor-pointer focus:outline-none group">
+                <div class="px-3.5 py-2 rounded-2xl bg-card/95 border border-brass/60 group-hover:border-brass backdrop-blur-md shadow-xl">
+                  <div class="flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold text-brass">
+                    <span class="w-1.5 h-1.5 rounded-full bg-brass"></span>
+                    <span>02 · /sitewrap 封装引擎</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-secondary mt-0.5">contextIsolation · sandbox</div>
+                </div>
+              </button>
+
+              <button type="button" id="hud-station-3" data-pipeline-step="3"
+                      class="hud-tag hidden md:block text-left cursor-pointer focus:outline-none group">
+                <div class="px-3.5 py-2 rounded-2xl bg-card/95 border border-olive/60 group-hover:border-olive backdrop-blur-md shadow-xl">
+                  <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold text-olive">
+                    <span class="w-1.5 h-1.5 rounded-full bg-olive"></span>
+                    <span>03 · 桌面应用交付</span>
+                  </div>
+                  <div id="hud-station-3-files" class="text-[11px] font-mono font-semibold text-ink mt-0.5">Linear-arm64.dmg · Setup-x64.exe</div>
+                </div>
+              </button>
+
+              <!-- 移动端顶部三站简标 -->
+              <div class="md:hidden absolute top-3 left-3 right-3 flex items-center justify-between gap-1 text-[10px] font-mono pointer-events-none">
+                <span class="px-2 py-1 rounded-lg bg-card/90 border border-vermilion/40 text-vermilion font-bold">01 输入网址</span>
+                <span class="text-secondary">━━▶</span>
+                <span class="px-2 py-1 rounded-lg bg-card/90 border border-brass/40 text-brass font-bold">02 沙箱封装</span>
+                <span class="text-secondary">━━▶</span>
+                <span class="px-2 py-1 rounded-lg bg-card/90 border border-olive/40 text-olive font-bold">03 桌面交付</span>
+              </div>
+
+              <!-- 底部状态字幕条 -->
+              <div class="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0 px-3.5 py-2 rounded-2xl bg-card/95 border border-hairline backdrop-blur-md text-xs flex items-center gap-2 shadow-lg">
+                  <span id="stage-live-dot" class="w-2 h-2 rounded-full bg-olive shrink-0 animate-pulse"></span>
+                  <span id="stage-live-caption" class="text-ink font-mono truncate">
+                    ① 读取网址信息：自动识别登录方式、可信域名与下载行为。
+                  </span>
+                </div>
+                <div class="hidden lg:inline-flex shrink-0 px-3 py-2 rounded-xl bg-card/90 border border-hairline backdrop-blur-md text-[11px] font-mono text-secondary">
+                  拖拽旋转视角 · 点击站点定位
+                </div>
+              </div>
+            </div>
+
+            <!-- 底部控制栏：播放开关 + 预设网址切换 -->
+            <div class="px-4 sm:px-6 py-4 border-t border-hairline bg-card/75 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-toggle-autoplay"
+                        class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                  ⏸ 暂停自动演示
+                </button>
+                <button type="button" id="btn-reset-cam"
+                        class="px-3.5 py-2 rounded-xl text-xs font-mono font-medium bg-canvas hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+                  重置全景视角
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono">
+                <span class="text-secondary">示例网址：</span>
+                <button type="button" data-preset-url="https://linear.app"
+                        class="preset-url-pill px-2.5 py-1.5 rounded-lg bg-vermilion text-white font-semibold transition-colors">
+                  linear.app
+                </button>
+                <button type="button" data-preset-url="https://notion.so"
+                        class="preset-url-pill px-2.5 py-1.5 rounded-lg bg-canvas text-secondary hover:text-ink border border-hairline transition-colors">
+                  notion.so
+                </button>
+                <button type="button" data-preset-url="https://oa.corp.internal"
+                        class="preset-url-pill px-2.5 py-1.5 rounded-lg bg-canvas text-secondary hover:text-ink border border-hairline transition-colors">
+                  oa.corp.internal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: INTERACTIVE BEFORE / AFTER DESKTOP SIMULATOR (#demo)
+         ===================================================================== -->
+    <section id="demo" class="py-16 sm:py-24 border-b border-hairline scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="w-full mb-8 cq-heading">
+          <div class="text-xs font-mono text-vermilion mb-2">02 · 直观对比</div>
+          <h2 class="text-[clamp(1.25rem,3.3cqi,2.25rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap">
+            封装前 vs 封装后，一眼看清变化
+          </h2>
+          <p class="text-[15px] text-secondary mt-3 leading-relaxed max-w-3xl">
+            切换对比浏览器标签页与独立桌面客户端，亲自体验自动下载归档、多账号隔离以及断网保护页。
+          </p>
+        </div>
+
+        <div class="rounded-3xl bg-elevated border border-hairline hardware-shadow overflow-hidden">
+          <!-- 顶部主切换栏 -->
+          <div class="p-4 sm:px-6 sm:py-4 border-b border-hairline bg-card/65 flex flex-wrap items-center justify-between gap-3">
+            <div role="group" aria-label="封装前后切换" class="inline-flex flex-wrap items-center p-1 rounded-2xl bg-canvas border border-hairline gap-1">
+              <button type="button" data-sim-mode="before"
+                      class="sim-mode-btn px-3.5 py-2 rounded-xl text-xs font-mono font-medium text-secondary hover:text-ink transition-colors">
+                封装前：挤在浏览器标签里
+              </button>
+              <button type="button" data-sim-mode="after"
+                      class="sim-mode-btn px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-vermilion text-white transition-colors">
+                封装后：独立原生桌面应用
+              </button>
+            </div>
+
+            <div id="sim-os-group" role="group" aria-label="目标系统切换" class="inline-flex items-center p-1 rounded-2xl bg-canvas border border-hairline gap-1 text-xs font-mono">
+              <button type="button" data-sim-os="mac"
+                      class="sim-os-btn px-3 py-1.5 rounded-xl bg-ink text-canvas font-semibold transition-colors">
+                macOS · .dmg
+              </button>
+              <button type="button" data-sim-os="win"
+                      class="sim-os-btn px-3 py-1.5 rounded-xl text-secondary hover:text-ink transition-colors">
+                Windows · .exe
+              </button>
+            </div>
+          </div>
+
+          <!-- 场景与标识信息条 -->
+          <div class="px-4 sm:px-6 py-2.5 border-b border-hairline bg-card/30 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-secondary">测试网址：</span>
+              <button type="button" data-preset-url="https://linear.app"
+                      class="sim-preset-btn px-2.5 py-1 rounded-lg bg-vermilion text-white font-semibold transition-colors">
+                linear.app
+              </button>
+              <button type="button" data-preset-url="https://notion.so"
+                      class="sim-preset-btn px-2.5 py-1 rounded-lg bg-card text-secondary hover:text-ink border border-hairline transition-colors">
+                notion.so
+              </button>
+              <button type="button" data-preset-url="https://oa.corp.internal"
+                      class="sim-preset-btn px-2.5 py-1 rounded-lg bg-card text-secondary hover:text-ink border border-hairline transition-colors">
+                oa.corp.internal
+              </button>
+            </div>
+            <span class="text-secondary">应用标识：<strong id="sim-appid-display" class="text-ink font-normal">com.sitewrap.linear-app</strong></span>
+          </div>
+
+          <!-- 视口主体 -->
+          <div class="p-4 sm:p-8 bg-canvas/70">
+            <!-- 视图 A：封装前 -->
+            <div id="sim-view-before" class="hidden rounded-2xl bg-card border border-hairline overflow-hidden hardware-shadow">
+              <div class="px-2.5 pt-2 bg-elevated border-b border-hairline flex items-center gap-1 overflow-x-auto text-[11px] font-mono">
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">热搜资讯 (24)</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">视频会议</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">购物车</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">周报草稿-2</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">工作邮箱 (99+)</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-card text-vermilion font-bold border-t-2 border-vermilion shrink-0">
+                  ★ <span id="before-tab-name">Linear</span>
+                </span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">报销审批</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">GitHub PR</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">会议纪要</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">差旅比价</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">在线翻译</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">监控告警</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">知识库</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">后台管理</span>
+                <span class="px-2 py-1.5 rounded-t-lg bg-canvas/60 text-secondary shrink-0">+</span>
+              </div>
+
+              <div class="px-4 py-2 border-b border-hairline flex items-center gap-3 text-xs font-mono text-secondary">
+                <span>← → ↻</span>
+                <div id="before-address-url" class="flex-1 px-3 py-1 rounded-lg bg-canvas border border-hairline truncate text-ink">
+                  https://linear.app
+                </div>
+                <span class="text-brass hidden sm:inline">14 个标签挤在一起</span>
+              </div>
+
+              <div class="p-6 sm:p-8 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-brass/15 text-brass text-xs font-mono font-semibold mb-2">
+                      浏览器网页混用痛点
+                    </span>
+                    <h3 class="text-xl font-bold text-ink sm:whitespace-nowrap">
+                      <span id="before-heading-app">Linear</span> 淹没在 14 个标签页里
+                    </h3>
+                  </div>
+                  <button type="button" id="before-cta-wrap"
+                          class="px-4 py-2.5 rounded-xl text-xs font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                    切换查看封装后效果 →
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                    <div class="font-mono text-brass font-semibold">没有独立图标与快捷键</div>
+                    <p class="text-secondary leading-relaxed">切换工作台必须先切回浏览器翻找标签，误按关闭快捷键就会整页丢失。</p>
+                  </div>
+                  <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                    <div class="font-mono text-brass font-semibold">下载文件全部堆成一团</div>
+                    <p class="text-secondary leading-relaxed">所有网站附件都混进系统默认下载目录，重名文件自动追加数字后缀难以查找。</p>
+                  </div>
+                  <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                    <div class="font-mono text-brass font-semibold">浏览器报错与账号串用</div>
+                    <p class="text-secondary leading-relaxed">网络波动直接弹出原生错误代码页，工作与个人账号切换极易互相覆盖。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 py-2.5 border-t border-hairline bg-elevated flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-secondary">📄 report (1).pdf</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-secondary">📊 export_final_v2.xlsx</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-vermilion">⚠️ 下载中断-1.zip</span>
+                </div>
+                <span class="text-secondary">全部混在默认 Downloads/ 目录</span>
+              </div>
+            </div>
+
+            <!-- 视图 B：封装后 -->
+            <div id="sim-view-after" class="rounded-2xl bg-card border border-hairline overflow-hidden hardware-shadow">
+              <div class="px-4 py-3 border-b border-hairline bg-elevated flex items-center justify-between gap-3">
+                <div id="after-mac-bar" class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-vermilion"></span>
+                  <span class="w-3 h-3 rounded-full bg-brass"></span>
+                  <span class="w-3 h-3 rounded-full bg-olive"></span>
+                  <span id="after-mac-menu" class="hidden md:inline-block ml-3 text-xs font-mono text-secondary">
+                    Linear &nbsp; 文件 &nbsp; 编辑 &nbsp; 视图 &nbsp; 窗口
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs font-mono">
+                  <span id="after-window-title" class="font-bold text-ink">Linear</span>
+                  <span class="px-2 py-0.5 rounded bg-olive/15 text-olive text-[11px]">单实例锁定</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span id="after-shortcut-hint" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-secondary">
+                    快捷唤起 <kbd class="keycap">⌘K</kbd>
+                  </span>
+                  <div id="after-win-bar" class="hidden items-center gap-1.5 font-mono text-xs text-secondary">
+                    <span class="px-2 py-0.5 rounded bg-card border border-hairline">─</span>
+                    <span class="px-2 py-0.5 rounded bg-card border border-hairline">□</span>
+                    <span class="px-2 py-0.5 rounded bg-vermilion/20 text-vermilion border border-vermilion/30">✕</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 min-h-[350px]">
+                <!-- 左侧导航栏 -->
+                <div class="md:col-span-3 p-4 border-b md:border-b-0 md:border-r border-hairline bg-elevated/45 flex flex-col justify-between gap-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-card border border-hairline">
+                      <div id="after-app-icon" class="w-8 h-8 rounded-lg bg-vermilion text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                        L
+                      </div>
+                      <div class="min-w-0">
+                        <div id="after-sidebar-name" class="text-xs font-bold text-ink truncate">Linear</div>
+                        <div class="text-[11px] font-mono text-olive truncate">沙箱隔离已开启</div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1 text-xs font-mono">
+                      <button type="button" data-after-tab="window"
+                              class="after-tab-btn w-full text-left px-3 py-2 rounded-xl bg-vermilion text-white font-semibold transition-colors">
+                        01 · 桌面主窗口
+                      </button>
+                      <button type="button" data-after-tab="downloads"
+                              class="after-tab-btn w-full text-left px-3 py-2 rounded-xl text-secondary hover:text-ink hover:bg-card transition-colors">
+                        02 · 下载自动归档
+                      </button>
+                      <button type="button" data-after-tab="accounts"
+                              class="after-tab-btn w-full text-left px-3 py-2 rounded-xl text-secondary hover:text-ink hover:bg-card transition-colors">
+                        03 · 多账号隔离
+                      </button>
+                      <button type="button" data-after-tab="offline"
+                              class="after-tab-btn w-full text-left px-3 py-2 rounded-xl text-secondary hover:text-ink hover:bg-card transition-colors">
+                        04 · 断网保护页
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-canvas border border-hairline font-mono text-[11px] space-y-1">
+                    <div class="text-secondary">专属工作空间</div>
+                    <div id="after-workspace-dir" class="text-ink truncate">~/Documents/Linear/</div>
+                  </div>
+                </div>
+
+                <!-- 右侧 4 个交互面板 -->
+                <div class="md:col-span-9 p-5 sm:p-6">
+                  <!-- 面板 1：桌面主窗口 -->
+                  <div id="after-panel-window" class="after-panel space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
+                      <div>
+                        <div id="panel1-url" class="text-xs font-mono text-secondary">https://linear.app</div>
+                        <h3 class="text-lg font-bold text-ink mt-0.5 sm:whitespace-nowrap">
+                          <span id="panel1-appname">Linear</span> 原生独立窗口已就绪
+                        </h3>
+                      </div>
+                      <span class="px-3 py-1 rounded-full bg-olive/15 text-olive text-xs font-mono font-semibold">
+                        真网页登录 · 零密码采集
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+                      <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                        <div class="font-mono text-vermilion font-semibold">独立图标与全局快捷键</div>
+                        <p class="text-secondary leading-relaxed">拥有独立程序坞与任务栏图标，支持 <code id="panel1-kbd-inline" class="text-ink">⌘K</code> 快捷键与窗口位置记忆。</p>
+                      </div>
+                      <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                        <div class="font-mono text-brass font-semibold">严格可信域名边界</div>
+                        <p class="text-secondary leading-relaxed">客户端内仅加载当前应用域名，第三方外部链接自动交由系统默认浏览器打开。</p>
+                      </div>
+                      <div class="p-4 rounded-xl bg-canvas border border-hairline space-y-1.5">
+                        <div class="font-mono text-olive font-semibold">轻量封装不改原站</div>
+                        <p class="text-secondary leading-relaxed">默认采用轻量外壳模式，不注入强制样式覆盖，完整保留原网页全部功能交互。</p>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-elevated border border-hairline flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                      <span class="text-secondary">点击左侧标签体验下载归档、多账号隔离与断网保护页</span>
+                      <button type="button" data-goto-after-tab="downloads" class="text-vermilion font-semibold hover:underline">
+                        体验下载自动归档 →
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 面板 2：下载自动归档 -->
+                  <div id="after-panel-downloads" class="after-panel hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
+                      <div>
+                        <h3 class="text-base font-bold text-ink sm:whitespace-nowrap">下载自动归档中心</h3>
+                        <p class="text-xs text-secondary mt-0.5">
+                          仅接管用户主动触发的下载，自动按类型存入 <code id="panel2-workspace" class="font-mono text-ink">~/Documents/Linear/</code>
+                        </p>
+                      </div>
+                      <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-olive/15 text-olive">
+                        字节校验完成 · 绝不静默覆盖
+                      </span>
+                    </div>
+
+                    <div class="space-y-2.5 font-mono text-xs">
+                      <div class="p-3.5 rounded-xl bg-canvas border border-hairline flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                          <div class="text-ink font-semibold truncate">项目需求规格书-v3.pdf</div>
+                          <div class="text-secondary text-[11px]">
+                            归档路径：<span class="dl-folder-prefix text-brass">~/Documents/Linear</span>/PDFs/项目需求规格书-v3.pdf · <span class="text-olive">已校验 · 2.4 MB</span>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-open-item="PDFs/项目需求规格书-v3.pdf"
+                                  class="open-file-btn px-3 py-1.5 rounded-lg bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                            打开文件
+                          </button>
+                          <button type="button" data-locate-item="PDFs/项目需求规格书-v3.pdf"
+                                  class="locate-file-btn px-3 py-1.5 rounded-lg bg-card hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+                            定位目录
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="p-3.5 rounded-xl bg-canvas border border-hairline flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                          <div class="text-ink font-semibold truncate">月度预算与工时统计.xlsx</div>
+                          <div class="text-secondary text-[11px]">
+                            归档路径：<span class="dl-folder-prefix text-brass">~/Documents/Linear</span>/Tables/月度预算与工时统计.xlsx · <span class="text-olive">已校验 · 1.8 MB</span>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" data-open-item="Tables/月度预算与工时统计.xlsx"
+                                  class="open-file-btn px-3 py-1.5 rounded-lg bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                            打开文件
+                          </button>
+                          <button type="button" data-locate-item="Tables/月度预算与工时统计.xlsx"
+                                  class="locate-file-btn px-3 py-1.5 rounded-lg bg-card hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+                            定位目录
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="p-3.5 rounded-xl bg-canvas border border-hairline flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                          <div class="text-ink font-semibold truncate">客户端构建插件包.zip</div>
+                          <div class="text-secondary text-[11px]">
+                            归档路径：<span class="dl-folder-prefix text-brass">~/Documents/Linear</span>/Archives/客户端构建插件包.zip · <span id="retry-file-status" class="text-brass">网络中断 · 可重试</span>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button type="button" id="retry-download-btn"
+                                  class="px-3 py-1.5 rounded-lg bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+                            重新下载
+                          </button>
+                          <button type="button" data-locate-item="Archives/客户端构建插件包.zip"
+                                  class="locate-file-btn px-3 py-1.5 rounded-lg bg-card hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+                            定位目录
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="dl-locate-toast" class="hidden px-3.5 py-2 rounded-xl bg-olive/15 border border-olive/30 text-xs font-mono text-olive"></div>
+                  </div>
+
+                  <!-- 面板 3：多账号隔离 -->
+                  <div id="after-panel-accounts" class="after-panel hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
+                      <div>
+                        <h3 class="text-base font-bold text-ink sm:whitespace-nowrap">多账号隔离空间</h3>
+                        <p class="text-xs text-secondary mt-0.5">
+                          加载原网站真实登录页由你本人登录，客户端绝不采集密码、Cookie 或 Token。
+                        </p>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg bg-brass/15 text-brass text-[11px] font-mono font-semibold">
+                        真实登录 · 零凭据接触
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+                      <button type="button" data-acct-switch="work"
+                              class="acct-switch-card p-4 rounded-xl bg-canvas border-2 border-vermilion text-left space-y-1 transition-all">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-ink">工作账号 · work@company.com</span>
+                          <span class="acct-status-badge text-olive">当前使用中</span>
+                        </div>
+                        <div class="text-secondary text-[11px]">独立分区标识：acct_work · 2 条独立下载记录</div>
+                      </button>
+
+                      <button type="button" data-acct-switch="personal"
+                              class="acct-switch-card p-4 rounded-xl bg-canvas border border-hairline text-left space-y-1 transition-all">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold text-ink">个人账号 · robin@personal.me</span>
+                          <span class="acct-status-badge text-secondary">点击切换</span>
+                        </div>
+                        <div class="text-secondary text-[11px]">独立分区标识：acct_pers · 1 条独立下载记录</div>
+                      </button>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-canvas border border-hairline font-mono text-xs space-y-2">
+                      <div class="text-secondary">当前账号分区下载记录：</div>
+                      <div id="acct-records-output" class="space-y-1.5 text-ink">
+                        <div>• [工作账号分区] PDFs/项目需求规格书-v3.pdf（已校验 · 2.4 MB）</div>
+                        <div>• [工作账号分区] Tables/月度预算与工时统计.xlsx（已校验 · 1.8 MB）</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 面板 4：断网保护页 -->
+                  <div id="after-panel-offline" class="after-panel hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
+                      <div>
+                        <h3 class="text-base font-bold text-ink sm:whitespace-nowrap">断网保护与错误兜底页</h3>
+                        <p class="text-xs text-secondary mt-0.5">
+                          遇到断网、权限或服务异常时清晰提示，不暴露浏览器原生错误码，本地目录随时可用。
+                        </p>
+                      </div>
+                      <button type="button" id="sim-toggle-offline-btn"
+                              class="px-3.5 py-1.5 rounded-lg bg-vermilion hover:bg-vermilionHover text-white text-xs font-mono font-semibold transition-colors">
+                        模拟恢复网络
+                      </button>
+                    </div>
+
+                    <div id="offline-fallback-box" class="p-6 rounded-2xl bg-canvas border border-vermilion/40 space-y-4">
+                      <div class="flex items-center gap-2.5">
+                        <span id="offline-dot" class="w-2.5 h-2.5 rounded-full bg-vermilion"></span>
+                        <h4 id="offline-title" class="text-base font-bold text-ink">网络连接已断开，已进入原生离线保护页</h4>
+                      </div>
+                      <p id="offline-desc" class="text-xs text-secondary leading-relaxed">
+                        暂时无法连接到 <code id="offline-target-url" class="font-mono text-ink">https://linear.app</code>。你已保存的本地文件和登录会话均完好无损，恢复网络后点击重连即可继续使用。
+                      </p>
+                      <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button type="button" id="offline-retry-connect-btn"
+                                class="px-4 py-2 rounded-xl bg-vermilion hover:bg-vermilionHover text-white text-xs font-mono font-semibold transition-colors">
+                          ↻ 立即重新连接
+                        </button>
+                        <button type="button" id="offline-open-local-btn"
+                                class="px-4 py-2 rounded-xl bg-card hover:bg-elevated text-ink border border-hairline text-xs font-mono transition-colors">
+                          打开本地工作空间目录
+                        </button>
+                      </div>
+                      <div id="offline-local-msg" class="hidden text-xs font-mono text-olive"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部：输出产物与 wrapper-spec.json 抽屉开关 -->
+          <div class="px-4 sm:px-6 py-4 border-t border-hairline bg-card/65 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-secondary">输出产物：</span>
+              <span id="sim-out-dmg" class="px-2.5 py-1 rounded-lg bg-canvas border border-hairline text-olive">Linear-arm64.dmg</span>
+              <span id="sim-out-exe" class="px-2.5 py-1 rounded-lg bg-canvas border border-hairline text-brass">Linear-Setup-x64.exe</span>
+              <span class="px-2.5 py-1 rounded-lg bg-canvas border border-hairline text-secondary">无证书默认标记未签名 RC</span>
+            </div>
+
+            <button type="button" id="toggle-spec-json-btn"
+                    class="px-3.5 py-1.5 rounded-xl bg-canvas hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+              [查看自动生成的 wrapper-spec.json] ▾
             </button>
           </div>
 
-          <div class="hero-actions">
-            <a class="button button-primary" href="#quickstart">
-              开始封装
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.8 12.2 8 9 11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div id="wrapper-spec-drawer" class="hidden border-t border-hairline bg-canvas p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-2 text-xs font-mono text-secondary">
+              <span>docs/wrapper/wrapper-spec.json（零表单自动推导配置）</span>
+              <button type="button" id="copy-spec-json-btn" class="text-vermilion hover:underline">
+                复制 JSON
+              </button>
+            </div>
+            <pre id="wrapper-spec-pre" class="p-4 rounded-2xl bg-elevated border border-hairline font-mono text-xs text-ink overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: CORE CAPABILITIES (#features) — 2×2 瑞士网格
+         ===================================================================== -->
+    <section id="features" class="py-16 sm:py-24 border-b border-hairline scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="w-full mb-12 cq-heading">
+          <div class="text-xs font-mono text-vermilion mb-2">03 · 核心能力</div>
+          <h2 class="text-[clamp(1.25rem,3.3cqi,2.25rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap">
+            打包完之后，你能得到什么
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 01 -->
+          <div class="rounded-3xl bg-elevated border border-hairline p-7 sm:p-8 hardware-shadow space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-vermilion">01 · NATIVE SHELL</span>
+              <span class="text-xs font-mono text-secondary">桌面外壳</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink sm:whitespace-nowrap">原生桌面外壳</h3>
+            <p class="text-sm text-secondary leading-relaxed">
+              配备独立系统图标、原生菜单栏、全局快捷键、单实例运行锁定、窗口位置记忆以及下载完成系统通知。
+            </p>
+          </div>
+
+          <!-- 02 -->
+          <div class="rounded-3xl bg-elevated border border-hairline p-7 sm:p-8 hardware-shadow space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-brass">02 · SMART ARCHIVE</span>
+              <span class="text-xs font-mono text-secondary">工作空间</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink sm:whitespace-nowrap">下载自动归档</h3>
+            <p class="text-sm text-secondary leading-relaxed">
+              仅接管用户主动触发的下载，按文件类型自动归类到本地工作空间，校验文件字节数后报告保存完成，绝不静默覆盖。
+            </p>
+          </div>
+
+          <!-- 03 -->
+          <div class="rounded-3xl bg-elevated border border-hairline p-7 sm:p-8 hardware-shadow space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-olive">03 · ACCOUNT ISOLATION</span>
+              <span class="text-xs font-mono text-secondary">安全隔离</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink sm:whitespace-nowrap">真实登录与账号隔离</h3>
+            <p class="text-sm text-secondary leading-relaxed">
+              加载网站真实登录页由用户本人输入凭据，绝不采集密码或 Cookie；渲染器全程开启沙箱隔离并按账号分区保存记录。
+            </p>
+          </div>
+
+          <!-- 04 -->
+          <div class="rounded-3xl bg-elevated border border-hairline p-7 sm:p-8 hardware-shadow space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-vermilion">04 · OFFLINE & STYLING</span>
+              <span class="text-xs font-mono text-secondary">兜底与美化</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink sm:whitespace-nowrap">原生断网页与可控美化</h3>
+            <p class="text-sm text-secondary leading-relaxed">
+              遇到断网或证书异常时展示原生离线提示与重试入口；默认不修改远端页面，可选视觉样式层随时支持关闭与回滚。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: WORKFLOW, INTERACTIVE RUNNER & DELIVERABLES (#workflow)
+         ===================================================================== -->
+    <section id="workflow" class="py-16 sm:py-24 border-b border-hairline scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-12">
+        <div>
+          <div class="w-full mb-10 cq-heading">
+            <div class="text-xs font-mono text-vermilion mb-2">04 · 安装与交付</div>
+            <h2 class="text-[clamp(1.25rem,3.3cqi,2.25rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap">
+              怎么运行，最终交付什么
+            </h2>
+          </div>
+
+          <!-- 三步流程卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div id="wf-card-1" class="rounded-3xl bg-elevated border border-hairline p-7 hardware-shadow space-y-3 transition-colors">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-vermilion font-bold">STAGE 01</span>
+                <span class="wf-status text-secondary">自动侦察</span>
+              </div>
+              <h3 class="text-lg font-bold text-ink sm:whitespace-nowrap">01 · 读取网址信息</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                AI 自动打开目标网址，识别登录方式、可信域名边界、文件下载行为与网站视觉信号。
+              </p>
+            </div>
+
+            <div id="wf-card-2" class="rounded-3xl bg-elevated border border-hairline p-7 hardware-shadow space-y-3 transition-colors">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-brass font-bold">STAGE 02</span>
+                <span class="wf-status text-secondary">安全封装</span>
+              </div>
+              <h3 class="text-lg font-bold text-ink sm:whitespace-nowrap">02 · 沙箱与外壳封装</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                生成安全桌面外壳、独立工作空间、下载归档中心、设置页以及原生断网保护界面。
+              </p>
+            </div>
+
+            <div id="wf-card-3" class="rounded-3xl bg-elevated border border-hairline p-7 hardware-shadow space-y-3 transition-colors">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-olive font-bold">STAGE 03</span>
+                <span class="wf-status text-secondary">构建交付</span>
+              </div>
+              <h3 class="text-lg font-bold text-ink sm:whitespace-nowrap">03 · 打包与验收交付</h3>
+              <p class="text-sm text-secondary leading-relaxed">
+                构建 macOS <code class="font-mono text-ink">.dmg</code> 与 Windows <code class="font-mono text-ink">.exe</code> 安装包并生成校验清单，无签名证书时明确标记未签名 RC。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 交互式 /sitewrap 运行演练器 -->
+        <div class="rounded-3xl bg-elevated border border-hairline p-6 sm:p-8 hardware-shadow space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-mono text-olive font-semibold">INTERACTIVE RUNNER · 交互式命令行演练</div>
+              <p class="text-sm text-secondary mt-1">输入任意网址并运行演示，实时查看三步执行进度与生成的安装包及规格文件。</p>
+            </div>
+            <span id="mini-runner-status" class="text-xs font-mono px-3 py-1 rounded-full bg-card border border-hairline text-secondary self-start sm:self-auto">
+              状态：待命就绪
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex-1 px-4 py-3 rounded-2xl bg-card border border-hairline focus-within:border-vermilion flex items-center gap-2 transition-colors">
+              <span class="font-mono text-xs sm:text-sm font-bold text-olive shrink-0">/sitewrap</span>
+              <input id="mini-runner-input" type="text" value="https://linear.app"
+                     aria-label="演练目标网址"
+                     placeholder="https://your-app.com"
+                     class="w-full min-w-0 bg-transparent font-mono text-xs sm:text-sm text-ink placeholder:text-secondary/50 focus:outline-none" />
+            </div>
+            <button type="button" id="mini-runner-btn"
+                    class="px-6 py-3 rounded-2xl text-xs sm:text-sm font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors shrink-0">
+              ▶ 运行打包演示
+            </button>
+          </div>
+
+          <!-- 具体交付产物输出栏 -->
+          <div class="p-4 rounded-2xl bg-canvas border border-hairline font-mono text-xs space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-secondary">release/ 安装包：</span>
+              <span id="mini-out-dmg" class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-olive">Linear-arm64.dmg</span>
+              <span id="mini-out-exe" class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-brass">Linear-Setup-x64.exe</span>
+              <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-ink">SHA256SUMS.txt</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-secondary">
+              <span>docs/wrapper/ 规格产物：<code class="text-ink">recon.md</code> · <code class="text-ink">wrapper-spec.json</code> · <code class="text-ink">security.md</code> · <code class="text-ink">acceptance.md</code></span>
+              <span>未配置签名证书时明确标记为 <strong class="text-brass font-normal">未签名 RC</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 紧凑环境与维护命令条 -->
+        <div class="rounded-2xl bg-elevated border border-hairline p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs font-mono">
+          <div class="flex flex-wrap items-center gap-2 text-secondary">
+            <span class="text-ink font-semibold">运行环境：</span>
+            <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-ink">Claude Code</span>
+            <span>·</span>
+            <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-ink">Node.js 22+</span>
+            <span>·</span>
+            <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-ink">Git</span>
+            <span>·</span>
+            <span class="px-2.5 py-1 rounded-lg bg-card border border-hairline text-secondary">NSIS（仅构建 Windows 安装包时需要）</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="copy-update-btn"
+                    class="px-3.5 py-1.5 rounded-xl bg-card hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+              复制更新命令
+            </button>
+            <button type="button" id="copy-uninstall-btn"
+                    class="px-3.5 py-1.5 rounded-xl bg-card hover:bg-vermilion hover:text-white text-secondary border border-hairline transition-colors">
+              复制卸载命令
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MINIMAL CLOSING BANNER & FOOTER
+         ===================================================================== -->
+    <footer class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 space-y-10">
+        <div class="rounded-3xl bg-elevated border border-hairline hardware-shadow p-8 sm:p-14 text-center space-y-6 cq-heading">
+          <h2 class="text-[clamp(1.2rem,3.7cqi,2.55rem)] font-extrabold tracking-tight text-ink sm:whitespace-nowrap">
+            一个网址，一行指令，<span class="text-vermilion">秒变桌面应用！</span>
+          </h2>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button type="button" id="footer-copy-install-btn"
+                    class="px-6 py-3 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-vermilion hover:bg-vermilionHover text-white transition-colors">
+              复制安装命令
+            </button>
+
+            <a href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noopener noreferrer"
+               class="px-6 py-3 rounded-xl text-xs sm:text-sm font-mono font-semibold bg-card hover:bg-ink hover:text-canvas text-ink border border-hairline transition-colors">
+              前往 GitHub 仓库 ↗
             </a>
-            <a class="button button-ghost" href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noreferrer">
-              查看源码
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-
-          <dl class="hero-facts">
-            <div><dt>1</dt><dd>网址输入</dd></div>
-            <div><dt>8</dt><dd>交付门禁</dd></div>
-            <div><dt>4</dt><dd>校验工具</dd></div>
-            <div><dt>2</dt><dd>桌面平台</dd></div>
-          </dl>
-        </div>
-
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-glow"></div>
-
-          <div class="mock browser-mock">
-            <div class="mock-bar">
-              <span class="traffic"><i></i><i></i><i></i></span>
-              <span class="mock-url">https://your-app.com</span>
-            </div>
-            <div class="browser-body">
-              <div class="browser-rail">
-                <span class="rail-logo"></span>
-                <i></i><i></i><i></i><i></i>
-              </div>
-              <div class="browser-main">
-                <span class="mini-label">工作区</span>
-                <span class="skeleton skeleton-xl"></span>
-                <span class="skeleton skeleton-sm"></span>
-                <div class="browser-cards">
-                  <span></span><span></span><span></span>
-                </div>
-                <span class="mini-button"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flow-tag">网址 <span>→</span> 应用</div>
-
-          <div class="mock desktop-mock">
-            <div class="mock-bar">
-              <span class="traffic"><i></i><i></i><i></i></span>
-              <span class="mock-title">SiteWrap</span>
-            </div>
-            <div class="desktop-body">
-              <div class="desktop-rail">
-                <span class="desktop-logo"></span>
-                <i></i><i></i><i></i><i></i><i></i>
-              </div>
-              <div class="desktop-main">
-                <div class="desktop-head">
-                  <span class="mini-label">下载</span>
-                  <span class="mini-pill">全部已保存</span>
-                </div>
-                <div class="download-card">
-                  <span class="file-icon">DOCX</span>
-                  <span class="download-copy"><b>季度走访报告</b><i>工作空间 / 报告</i></span>
-                  <span class="done-mark">✓</span>
-                </div>
-                <div class="download-card">
-                  <span class="file-icon">PPTX</span>
-                  <span class="download-copy"><b>服务复盘</b><i>工作空间 / 演示</i></span>
-                  <span class="done-mark">✓</span>
-                </div>
-                <div class="download-card quiet">
-                  <span class="file-icon">PDF</span>
-                  <span class="download-copy"><b>成效简报</b><i>工作空间 / 文档</i></span>
-                  <span class="done-mark">✓</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="floating-note note-top"><span class="live-dot"></span> 默认安全</div>
-          <div class="floating-note note-bottom">不填表 · 不接触密码</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="metrics" aria-label="项目概览">
-      <div class="container metric-grid">
-        <div><span class="metric-num">01</span><span class="metric-copy">只给一个网址</span></div>
-        <div><span class="metric-num">08</span><span class="metric-copy">道交付门禁</span></div>
-        <div><span class="metric-num">13</span><span class="metric-copy">条评测用例</span></div>
-        <div><span class="metric-num">14</span><span class="metric-copy">项 Skill 自测</span></div>
-      </div>
-    </section>
-
-    <section class="section" id="workflow">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="section-kicker">01 / 工作流</p>
-          <h2>只要一个网址，<br><em>完成整套交付。</em></h2>
-          <p>默认值由 AI 生成，工程细节由门禁保证。你只需要把网址交出来。</p>
-        </div>
-
-        <div class="workflow-grid">
-          <article class="workflow-card reveal">
-            <span class="step-no">01</span>
-            <div class="workflow-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m20.2 18.2 2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            </div>
-            <h3>提交网址</h3>
-            <p>没有表单，没有授权材料，没有账号密码。网址就是全部输入。</p>
-          </article>
-
-          <article class="workflow-card reveal">
-            <span class="step-no">02</span>
-            <div class="workflow-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-            </div>
-            <h3>读取站点</h3>
-            <p>自动侦察登录、可信域名、下载方式、权限和视觉信号，并记录默认值。</p>
-          </article>
-
-          <article class="workflow-card reveal">
-            <span class="step-no">03</span>
-            <div class="workflow-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 13h5M8 17h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            </div>
-            <h3>构建外壳</h3>
-            <p>原生窗口、工作空间、下载中心、安全边界，以及不修改远端页面的桌面体验。</p>
-          </article>
-
-          <article class="workflow-card reveal">
-            <span class="step-no">04</span>
-            <div class="workflow-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-            <h3>打包交付</h3>
-            <p>macOS DMG、Windows NSIS、SHA-256、签名状态与真机验收，一次交代清楚。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-cream" id="capabilities">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="section-kicker">02 / 能力</p>
-          <h2>真正的桌面产品，<br><em>不是浏览器标签页。</em></h2>
-          <p>把“网页套壳”升级成可交付的桌面体验，同时不放宽安全底线。</p>
-        </div>
-
-        <div class="capability-grid">
-          <article class="capability-card reveal">
-            <span class="capability-kicker">原生体验</span>
-            <h3>原生桌面外壳</h3>
-            <p>独立窗口、应用图标、菜单、快捷键、单实例、窗口记忆和下载完成通知。</p>
-            <div class="capability-visual shell-visual"><i></i><i></i><i></i></div>
-          </article>
-
-          <article class="capability-card reveal">
-            <span class="capability-kicker">下载归档</span>
-            <h3>完整的下载链路</h3>
-            <p>临时文件、进度、完整性校验、失败重试、防重名、打开文件与所在目录。</p>
-            <div class="capability-visual download-visual"><span></span><span></span><span></span></div>
-          </article>
-
-          <article class="capability-card reveal">
-            <span class="capability-kicker">工作空间</span>
-            <h3>本地成果目录</h3>
-            <p>按账号隔离，按文件类型归档；路径可切换，目录可修复，磁盘不足明确提示。</p>
-            <div class="capability-visual folder-visual"><i></i><i></i><i></i></div>
-          </article>
-
-          <article class="capability-card reveal">
-            <span class="capability-kicker">安全</span>
-            <h3>安全默认值</h3>
-            <p><code>sandbox</code>、<code>contextIsolation</code>、严格导航、最小 IPC、TLS 校验，一样不减。</p>
-            <pre class="mini-code">nodeIntegration: false
-contextIsolation: true
-sandbox: true</pre>
-          </article>
-
-          <article class="capability-card reveal">
-            <span class="capability-kicker">安装包</span>
-            <h3>真实可安装</h3>
-            <p>Electron Forge + macOS DMG + Windows NSIS + 校验值；签名不足时明确标记 RC。</p>
-            <div class="capability-visual stack-visual"><span>DMG</span><span>NSIS</span><span>SHA</span></div>
-          </article>
-
-          <article class="capability-card reveal">
-            <span class="capability-kicker">视觉</span>
-            <h3>可选美化层</h3>
-            <p>默认只美化本地外壳。页面级增强必须可关闭、可回滚，且不遮挡关键控件。</p>
-            <div class="capability-visual theme-visual"><span></span><span></span><span></span></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="safety-band">
-      <div class="container safety-layout">
-        <div class="safety-heading reveal">
-          <p class="section-kicker">03 / 安全边界</p>
-          <h2>不填表。<br>不接触密码。<br><em>不走捷径。</em></h2>
-          <p>URL 优先不等于无边界。SiteWrap 的默认路径会明确拒绝滥用，而不是静默放行。</p>
-        </div>
-
-        <div class="safety-columns">
-          <div class="safety-list reveal">
-            <span class="safety-label">绝不做</span>
-            <ul>
-              <li>绕过登录、付费墙、DRM 或访问控制</li>
-              <li>采集密码、Cookie、Token 或私有数据</li>
-              <li>冒充第三方官方产品</li>
-              <li>批量抓取或克隆整站内容</li>
-              <li>把未完成的下载标记为已保存</li>
-              <li>把未签名包说成正式签名版</li>
-            </ul>
-          </div>
-          <div class="safety-list reveal">
-            <span class="safety-label">始终做</span>
-            <ul>
-              <li>加载真实登录页，由用户本人登录</li>
-              <li>保持渲染器沙箱，最小化 IPC</li>
-              <li>校验路径、来源 frame 与文件边界</li>
-              <li>确认文件字节数后再显示“已保存”</li>
-              <li>清楚报告磁盘、网络和证书错误</li>
-              <li>按平台执行真实机器验收</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section quickstart" id="quickstart">
-      <div class="container quickstart-layout">
-        <div class="section-heading reveal">
-          <p class="section-kicker">04 / 快速开始</p>
-          <h2>装好之后，<br><em>只发网址。</em></h2>
-          <p>没有入门问卷。把它挂到 Claude Skill 目录，然后直接发网址。</p>
-          <div class="quick-links">
-            <a class="text-link" href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noreferrer">GitHub 仓库 <span>↗</span></a>
-            <a class="text-link" href="https://github.com/ARobin001/SiteWrap/blob/main/SKILL.md" target="_blank" rel="noreferrer">阅读 Skill 定义 <span>↗</span></a>
           </div>
         </div>
 
-        <div class="quickstart-code reveal">
-          <div class="code-card">
-            <div class="code-head"><span>安装</span><span class="code-file">终端</span></div>
-            <pre><code>git clone https://github.com/ARobin001/SiteWrap.git \
-  ~/.claude/skills/sitewrap</code></pre>
-            <button class="copy-button code-copy" type="button" data-copy="git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap" aria-label="复制安装命令">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6V4.8A1.8 1.8 0 0 0 10.2 3H4.8A1.8 1.8 0 0 0 3 4.8v5.4A1.8 1.8 0 0 0 4.8 12H6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>复制</span>
-            </button>
-          </div>
-
-          <div class="code-card">
-            <div class="code-head"><span>运行</span><span class="code-file">Claude</span></div>
-            <pre><code>/sitewrap https://your-app.com</code></pre>
-            <button class="copy-button code-copy" type="button" data-copy="/sitewrap https://your-app.com" aria-label="复制运行命令">
-              <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="6" y="6" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6V4.8A1.8 1.8 0 0 0 10.2 3H4.8A1.8 1.8 0 0 0 3 4.8v5.4A1.8 1.8 0 0 0 4.8 12H6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span>复制</span>
-            </button>
-          </div>
-
-          <div class="defaults-card">
-            <span class="defaults-label">自动生成</span>
-            <div class="defaults-list">
-              <span>应用 ID</span><span>中性图标</span><span>通用工作空间</span><span>按类型归档</span><span>DMG / NSIS</span><span>未签名 RC</span>
-            </div>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-secondary">
+          <div>SiteWrap v1.1.0 · MIT License · Electron + TypeScript + Forge</div>
+          <div class="flex items-center gap-5">
+            <a href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">GitHub</a>
+            <a href="https://github.com/ARobin001/SiteWrap/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">SKILL.md</a>
+            <a href="https://github.com/ARobin001/SiteWrap/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">ARCHITECTURE.md</a>
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="section docs-section" id="docs">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="section-kicker">05 / 文档</p>
-          <h2>给人看，<br><em>也给 AI 看。</em></h2>
-          <p>每一步都有可复核的文档、模板和校验脚本。</p>
-        </div>
-
-        <div class="doc-grid">
-          <a class="doc-card reveal" href="https://github.com/ARobin001/SiteWrap/blob/main/SKILL.md" target="_blank" rel="noreferrer">
-            <span class="doc-index">01</span>
-            <span class="doc-title">Skill 定义</span>
-            <span class="doc-sub">门禁 · 契约 · 底线</span>
-            <span class="doc-arrow">↗</span>
-          </a>
-          <a class="doc-card reveal" href="https://github.com/ARobin001/SiteWrap/blob/main/ARCHITECTURE.md" target="_blank" rel="noreferrer">
-            <span class="doc-index">02</span>
-            <span class="doc-title">架构说明</span>
-            <span class="doc-sub">分层 · 工具 · 评测</span>
-            <span class="doc-arrow">↗</span>
-          </a>
-          <a class="doc-card reveal" href="https://github.com/ARobin001/SiteWrap/blob/main/references/02-security-baseline.md" target="_blank" rel="noreferrer">
-            <span class="doc-index">03</span>
-            <span class="doc-title">安全基线</span>
-            <span class="doc-sub">Electron · IPC · 权限</span>
-            <span class="doc-arrow">↗</span>
-          </a>
-          <a class="doc-card reveal" href="https://github.com/ARobin001/SiteWrap/blob/main/references/07-acceptance-matrix.md" target="_blank" rel="noreferrer">
-            <span class="doc-index">04</span>
-            <span class="doc-title">验收矩阵</span>
-            <span class="doc-sub">安装 · 下载 · 真机证据</span>
-            <span class="doc-arrow">↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section faq-section" id="faq">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="section-kicker">06 / 常见问题</p>
-          <h2>先把疑问<br><em>说清楚。</em></h2>
-          <p>URL 优先不等于黑盒。下面是最常被问到的边界与行为。</p>
-        </div>
-
-        <div class="faq-grid">
-          <details class="faq-item reveal">
-            <summary>需要授权材料或填写资料表吗？</summary>
-            <p>不需要。网址就是唯一必需输入，AI 自动生成默认配置并继续。</p>
-          </details>
-          <details class="faq-item reveal">
-            <summary>需要提供账号密码吗？</summary>
-            <p>不需要。需要登录的网站保留真实登录页，由用户本人输入凭据；客户端不采集密码、Cookie 或 Token。</p>
-          </details>
-          <details class="faq-item reveal">
-            <summary>会修改原网站吗？</summary>
-            <p>默认不会。页面级美化必须显式启用、可关闭、可回滚，并且不得遮挡关键控件。</p>
-          </details>
-          <details class="faq-item reveal">
-            <summary>能绕过付费墙、DRM 或验证码吗？</summary>
-            <p>不能。这不是 SiteWrap 的能力，也不会成为它的能力。遇到这类请求会直接停止。</p>
-          </details>
-          <details class="faq-item reveal">
-            <summary>没有签名证书会怎样？</summary>
-            <p>仍然可以生成本地可运行的安装包，但会明确标记为未签名 RC；正式发行需要平台签名和真机验收。</p>
-          </details>
-          <details class="faq-item reveal">
-            <summary>Web 版本在 Mac 上测过，能算 Windows 通过吗？</summary>
-            <p>不能。目标平台必须真机验收，macOS/ARM 的结果不能替代 Windows/x64。</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="final-cta">
-      <div class="container final-cta-inner reveal">
-        <p class="section-kicker">随时开始</p>
-        <h2>给一个网址，<br><em>交付一个桌面应用。</em></h2>
-        <div class="hero-actions center">
-          <a class="button button-primary" href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noreferrer">打开 GitHub <span>↗</span></a>
-          <a class="button button-ghost" href="#quickstart">阅读快速开始</a>
-        </div>
-        <p class="final-note">公开预览 · v1.1.0 · Node 22</p>
-      </div>
-    </section>
+    </footer>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-layout">
-      <div class="footer-brand">
-        <img src="./assets/sitewrap.svg" width="28" height="28" alt="">
-        <span>SiteWrap</span>
-      </div>
-      <p class="footer-note">网址进来，应用交付。</p>
-      <div class="footer-links">
-        <a href="https://github.com/ARobin001/SiteWrap" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/ARobin001/SiteWrap/blob/main/SKILL.md" target="_blank" rel="noreferrer">Skill</a>
-        <a href="https://github.com/ARobin001/SiteWrap/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
-        <a href="#main">回到顶部 ↑</a>
-      </div>
-    </div>
-  </footer>
+  <!-- =====================================================================
+       UI INTERACTIONS, THEME SWITCHER & GLOBAL URL SYNC
+       ===================================================================== -->
+  <script>
+    (function () {
+      var root = document.documentElement;
 
-  <script src="./main.js" defer></script>
+      function copyText(text, btn) {
+        var orig = btn.textContent;
+        function done() {
+          btn.textContent = '已复制 ✓';
+          setTimeout(function () {
+            btn.textContent = orig;
+          }, 1500);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            execFallback(text, done);
+          });
+        } else {
+          execFallback(text, done);
+        }
+      }
+
+      function execFallback(text, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (cb) cb();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // 1. 双主题切换（暗色 / 亮色 + localStorage + 快捷键 T）
+      var themeButtons = document.querySelectorAll('.theme-btn');
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem('sitewrap-theme', theme);
+        } catch (e) {}
+
+        themeButtons.forEach(function (btn) {
+          var active = btn.getAttribute('data-theme-btn') === theme;
+          if (active) {
+            btn.classList.add('bg-ink', 'text-canvas');
+            btn.classList.remove('text-secondary', 'hover:text-ink');
+          } else {
+            btn.classList.remove('bg-ink', 'text-canvas');
+            btn.classList.add('text-secondary', 'hover:text-ink');
+          }
+        });
+
+        window.dispatchEvent(new CustomEvent('sitewrap:theme', { detail: { theme: theme } }));
+      }
+
+      applyTheme(root.getAttribute('data-theme') || 'dark');
+
+      themeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.getAttribute('data-theme-btn'));
+        });
+      });
+
+      window.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          var current = root.getAttribute('data-theme') || 'dark';
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        }
+      });
+
+      // 2. 全局 URL 状态联动
+      var PRESETS = {
+        'https://linear.app': {
+          url: 'https://linear.app',
+          appName: 'Linear',
+          appId: 'com.sitewrap.linear-app',
+          workspace: '~/Documents/Linear/',
+        },
+        'https://notion.so': {
+          url: 'https://notion.so',
+          appName: 'Notion',
+          appId: 'com.sitewrap.notion-so',
+          workspace: '~/Documents/Notion/',
+        },
+        'https://oa.corp.internal': {
+          url: 'https://oa.corp.internal',
+          appName: 'CorpOA',
+          appId: 'com.sitewrap.oa-corp-internal',
+          workspace: '~/Documents/CorpOA/',
+        },
+      };
+
+      var activeMeta = PRESETS['https://linear.app'];
+      var globalUrlInput = document.getElementById('global-url-input');
+      var miniRunnerInput = document.getElementById('mini-runner-input');
+
+      function resolveUrlMeta(raw) {
+        var val = (raw || '').trim() || 'https://linear.app';
+        if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
+        if (PRESETS[val]) return PRESETS[val];
+
+        try {
+          var u = new URL(val);
+          var host = u.hostname || 'linear.app';
+          var cleanUrl = u.origin + (u.pathname === '/' ? '' : u.pathname);
+          if (PRESETS[cleanUrl]) return PRESETS[cleanUrl];
+
+          var firstWord = host.replace(/^www\./, '').split('.')[0] || 'App';
+          var appName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+          var slug = host.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'webapp';
+          return {
+            url: cleanUrl,
+            appName: appName,
+            appId: 'com.sitewrap.' + slug,
+            workspace: '~/Documents/' + appName + '/',
+          };
+        } catch (e) {
+          return PRESETS['https://linear.app'];
+        }
+      }
+
+      function syncAllSections(sourceEl) {
+        var m = activeMeta;
+        if (sourceEl !== globalUrlInput) globalUrlInput.value = m.url;
+        if (sourceEl !== miniRunnerInput) miniRunnerInput.value = m.url;
+
+        document.querySelectorAll('.preset-url-pill, .sim-preset-btn').forEach(function (pill) {
+          var match = pill.getAttribute('data-preset-url') === m.url;
+          if (match) {
+            pill.classList.add('bg-vermilion', 'text-white', 'font-semibold');
+            pill.classList.remove('bg-canvas', 'bg-card', 'text-secondary', 'border', 'border-hairline');
+          } else {
+            pill.classList.remove('bg-vermilion', 'text-white', 'font-semibold');
+            pill.classList.add(pill.classList.contains('preset-url-pill') ? 'bg-canvas' : 'bg-card', 'text-secondary', 'border', 'border-hairline');
+          }
+        });
+
+        document.getElementById('hud-station-1-url').textContent = m.url;
+        document.getElementById('hud-station-3-files').textContent = m.appName + '-arm64.dmg · Setup-x64.exe';
+        window.dispatchEvent(new CustomEvent('sitewrap:url', { detail: m }));
+
+        document.getElementById('before-tab-name').textContent = m.appName;
+        document.getElementById('before-address-url').textContent = m.url;
+        document.getElementById('before-heading-app').textContent = m.appName;
+
+        document.getElementById('sim-appid-display').textContent = m.appId;
+        document.getElementById('after-mac-menu').textContent = m.appName + '   文件   编辑   视图   窗口';
+        document.getElementById('after-window-title').textContent = m.appName;
+        document.getElementById('after-app-icon').textContent = m.appName.charAt(0).toUpperCase();
+        document.getElementById('after-sidebar-name').textContent = m.appName;
+        document.getElementById('after-workspace-dir').textContent = m.workspace;
+
+        document.getElementById('panel1-url').textContent = m.url;
+        document.getElementById('panel1-appname').textContent = m.appName;
+        document.getElementById('panel2-workspace').textContent = m.workspace;
+        document.querySelectorAll('.dl-folder-prefix').forEach(function (el) {
+          el.textContent = m.workspace.replace(/\/$/, '');
+        });
+
+        document.getElementById('offline-target-url').textContent = m.url;
+
+        document.getElementById('sim-out-dmg').textContent = m.appName + '-arm64.dmg';
+        document.getElementById('sim-out-exe').textContent = m.appName + '-Setup-x64.exe';
+        document.getElementById('mini-out-dmg').textContent = m.appName + '-arm64.dmg';
+        document.getElementById('mini-out-exe').textContent = m.appName + '-Setup-x64.exe';
+
+        var specJson = {
+          appName: m.appName,
+          appId: m.appId,
+          url: m.url,
+          mode: 'light-wrapper',
+          security: {
+            contextIsolation: true,
+            sandbox: true,
+            webSecurity: true,
+          },
+          workspace: m.workspace,
+          unsignedRC: true,
+        };
+        document.getElementById('wrapper-spec-pre').textContent = JSON.stringify(specJson, null, 2);
+      }
+
+      document.querySelectorAll('[data-preset-url]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeMeta = resolveUrlMeta(btn.getAttribute('data-preset-url'));
+          syncAllSections(null);
+        });
+      });
+
+      globalUrlInput.addEventListener('input', function () {
+        activeMeta = resolveUrlMeta(globalUrlInput.value);
+        syncAllSections(globalUrlInput);
+      });
+
+      miniRunnerInput.addEventListener('input', function () {
+        activeMeta = resolveUrlMeta(miniRunnerInput.value);
+        syncAllSections(miniRunnerInput);
+      });
+
+      // 3. 复制命令按钮
+      var INSTALL_CMD = 'git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap';
+      var UPDATE_CMD = 'git -C ~/.claude/skills/sitewrap pull';
+      var UNINSTALL_CMD = 'rm -rf ~/.claude/skills/sitewrap';
+
+      document.getElementById('copy-step1-btn').addEventListener('click', function () {
+        copyText(INSTALL_CMD, this);
+      });
+      document.getElementById('footer-copy-install-btn').addEventListener('click', function () {
+        copyText(INSTALL_CMD, this);
+      });
+      document.getElementById('copy-step2-btn').addEventListener('click', function () {
+        var target = (globalUrlInput.value || '').trim() || 'https://linear.app';
+        copyText('/sitewrap ' + target, this);
+      });
+      document.getElementById('copy-update-btn').addEventListener('click', function () {
+        copyText(UPDATE_CMD, this);
+      });
+      document.getElementById('copy-uninstall-btn').addEventListener('click', function () {
+        copyText(UNINSTALL_CMD, this);
+      });
+      document.getElementById('copy-spec-json-btn').addEventListener('click', function () {
+        copyText(document.getElementById('wrapper-spec-pre').textContent, this);
+      });
+
+      // 4. 封装前/后模拟器交互
+      var isOfflineSim = true;
+
+      function setSimMode(mode) {
+        var beforeEl = document.getElementById('sim-view-before');
+        var afterEl = document.getElementById('sim-view-after');
+        var osGroup = document.getElementById('sim-os-group');
+
+        document.querySelectorAll('.sim-mode-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-sim-mode') === mode;
+          if (active) {
+            btn.classList.add('bg-vermilion', 'text-white', 'font-semibold');
+            btn.classList.remove('text-secondary', 'hover:text-ink', 'font-medium');
+          } else {
+            btn.classList.remove('bg-vermilion', 'text-white', 'font-semibold');
+            btn.classList.add('text-secondary', 'hover:text-ink', 'font-medium');
+          }
+        });
+
+        if (mode === 'before') {
+          beforeEl.classList.remove('hidden');
+          afterEl.classList.add('hidden');
+          osGroup.classList.add('opacity-40', 'pointer-events-none');
+        } else {
+          beforeEl.classList.add('hidden');
+          afterEl.classList.remove('hidden');
+          osGroup.classList.remove('opacity-40', 'pointer-events-none');
+        }
+      }
+
+      function setSimOs(os) {
+        var macBar = document.getElementById('after-mac-bar');
+        var winBar = document.getElementById('after-win-bar');
+        var shortcutHint = document.getElementById('after-shortcut-hint');
+        var inlineKbd = document.getElementById('panel1-kbd-inline');
+
+        document.querySelectorAll('.sim-os-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-sim-os') === os;
+          if (active) {
+            btn.classList.add('bg-ink', 'text-canvas', 'font-semibold');
+            btn.classList.remove('text-secondary', 'hover:text-ink');
+          } else {
+            btn.classList.remove('bg-ink', 'text-canvas', 'font-semibold');
+            btn.classList.add('text-secondary', 'hover:text-ink');
+          }
+        });
+
+        if (os === 'mac') {
+          macBar.classList.remove('hidden');
+          macBar.classList.add('flex');
+          winBar.classList.add('hidden');
+          winBar.classList.remove('flex');
+          shortcutHint.innerHTML = '快捷唤起 <kbd class="keycap">⌘K</kbd>';
+          inlineKbd.textContent = '⌘K';
+        } else {
+          macBar.classList.add('hidden');
+          macBar.classList.remove('flex');
+          winBar.classList.remove('hidden');
+          winBar.classList.add('flex');
+          shortcutHint.innerHTML = '快捷唤起 <kbd class="keycap">Ctrl+K</kbd>';
+          inlineKbd.textContent = 'Ctrl+K';
+        }
+      }
+
+      function setAfterTab(tabKey) {
+        document.querySelectorAll('.after-panel').forEach(function (p) {
+          p.classList.add('hidden');
+        });
+        var target = document.getElementById('after-panel-' + tabKey);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.after-tab-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-after-tab') === tabKey;
+          if (active) {
+            btn.classList.add('bg-vermilion', 'text-white', 'font-semibold');
+            btn.classList.remove('text-secondary', 'hover:text-ink', 'hover:bg-card');
+          } else {
+            btn.classList.remove('bg-vermilion', 'text-white', 'font-semibold');
+            btn.classList.add('text-secondary', 'hover:text-ink', 'hover:bg-card');
+          }
+        });
+      }
+
+      document.querySelectorAll('.sim-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSimMode(btn.getAttribute('data-sim-mode'));
+        });
+      });
+
+      document.getElementById('before-cta-wrap').addEventListener('click', function () {
+        setSimMode('after');
+      });
+
+      document.querySelectorAll('.sim-os-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSimOs(btn.getAttribute('data-sim-os'));
+        });
+      });
+
+      document.querySelectorAll('.after-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAfterTab(btn.getAttribute('data-after-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-goto-after-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAfterTab(btn.getAttribute('data-goto-after-tab'));
+        });
+      });
+
+      var dlLocateToast = document.getElementById('dl-locate-toast');
+      document.querySelectorAll('.open-file-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dlLocateToast.textContent = '✓ 已调用系统默认应用打开：' + activeMeta.workspace + btn.getAttribute('data-open-item');
+          dlLocateToast.classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('.locate-file-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dlLocateToast.textContent = '✓ 已在本地文件夹中定位：' + activeMeta.workspace + btn.getAttribute('data-locate-item');
+          dlLocateToast.classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('retry-download-btn').addEventListener('click', function () {
+        var statusSpan = document.getElementById('retry-file-status');
+        statusSpan.textContent = '正在重新下载并校验字节...';
+        statusSpan.className = 'text-vermilion';
+        setTimeout(function () {
+          statusSpan.textContent = '已校验 · 14.2 MB';
+          statusSpan.className = 'text-olive';
+        }, 700);
+      });
+
+      var acctData = {
+        work: [
+          '• [工作账号分区] PDFs/项目需求规格书-v3.pdf（已校验 · 2.4 MB）',
+          '• [工作账号分区] Tables/月度预算与工时统计.xlsx（已校验 · 1.8 MB）',
+        ],
+        personal: [
+          '• [个人账号分区] PDFs/个人学习笔记导出.pdf（已校验 · 960 KB）',
+        ],
+      };
+
+      document.querySelectorAll('.acct-switch-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          var id = card.getAttribute('data-acct-switch');
+          document.querySelectorAll('.acct-switch-card').forEach(function (c) {
+            var isTarget = c.getAttribute('data-acct-switch') === id;
+            var badge = c.querySelector('.acct-status-badge');
+            if (isTarget) {
+              c.classList.add('border-2', 'border-vermilion');
+              c.classList.remove('border', 'border-hairline');
+              badge.textContent = '当前使用中';
+              badge.className = 'acct-status-badge text-olive';
+            } else {
+              c.classList.remove('border-2', 'border-vermilion');
+              c.classList.add('border', 'border-hairline');
+              badge.textContent = '点击切换';
+              badge.className = 'acct-status-badge text-secondary';
+            }
+          });
+          document.getElementById('acct-records-output').innerHTML = acctData[id]
+            .map(function (line) { return '<div>' + line + '</div>'; })
+            .join('');
+        });
+      });
+
+      function updateOfflinePanel() {
+        var box = document.getElementById('offline-fallback-box');
+        var dot = document.getElementById('offline-dot');
+        var title = document.getElementById('offline-title');
+        var desc = document.getElementById('offline-desc');
+        var toggleBtn = document.getElementById('sim-toggle-offline-btn');
+
+        if (isOfflineSim) {
+          box.classList.remove('border-olive/50');
+          box.classList.add('border-vermilion/40');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-vermilion';
+          title.textContent = '网络连接已断开，已进入原生离线保护页';
+          desc.innerHTML = '暂时无法连接到 <code class="font-mono text-ink">' + activeMeta.url + '</code>。你已保存的本地文件和登录会话均完好无损，恢复网络后点击重连即可继续使用。';
+          toggleBtn.textContent = '模拟恢复网络';
+        } else {
+          box.classList.remove('border-vermilion/40');
+          box.classList.add('border-olive/50');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-olive';
+          title.textContent = '✓ 网络连接已恢复，页面正常在线';
+          desc.innerHTML = '已重新连接至 <code class="font-mono text-ink">' + activeMeta.url + '</code>，工作空间与登录会话一切正常。';
+          toggleBtn.textContent = '模拟断网状态';
+        }
+      }
+
+      document.getElementById('sim-toggle-offline-btn').addEventListener('click', function () {
+        isOfflineSim = !isOfflineSim;
+        updateOfflinePanel();
+      });
+
+      document.getElementById('offline-retry-connect-btn').addEventListener('click', function () {
+        isOfflineSim = false;
+        updateOfflinePanel();
+      });
+
+      document.getElementById('offline-open-local-btn').addEventListener('click', function () {
+        var msg = document.getElementById('offline-local-msg');
+        msg.textContent = '✓ 已打开本地工作空间：' + activeMeta.workspace;
+        msg.classList.remove('hidden');
+      });
+
+      var specBtn = document.getElementById('toggle-spec-json-btn');
+      var specDrawer = document.getElementById('wrapper-spec-drawer');
+      specBtn.addEventListener('click', function () {
+        var hidden = specDrawer.classList.contains('hidden');
+        if (hidden) {
+          specDrawer.classList.remove('hidden');
+          specBtn.textContent = '[收起 wrapper-spec.json] ▴';
+        } else {
+          specDrawer.classList.add('hidden');
+          specBtn.textContent = '[查看自动生成的 wrapper-spec.json] ▾';
+        }
+      });
+
+      // 5. 交互式 /sitewrap 演练器
+      var miniTimers = [];
+      document.getElementById('mini-runner-btn').addEventListener('click', function () {
+        miniTimers.forEach(function (t) { clearTimeout(t); });
+        miniTimers = [];
+
+        var statusBadge = document.getElementById('mini-runner-status');
+        var cards = [
+          document.getElementById('wf-card-1'),
+          document.getElementById('wf-card-2'),
+          document.getElementById('wf-card-3'),
+        ];
+
+        function setCardStage(activeIdx) {
+          cards.forEach(function (c, i) {
+            var badge = c.querySelector('.wf-status');
+            if (i < activeIdx) {
+              c.classList.remove('border-vermilion', 'border-hairline');
+              c.classList.add('border-olive');
+              badge.textContent = '已完成 ✓';
+              badge.className = 'wf-status text-olive font-semibold';
+            } else if (i === activeIdx) {
+              c.classList.remove('border-olive', 'border-hairline');
+              c.classList.add('border-vermilion');
+              badge.textContent = '执行中...';
+              badge.className = 'wf-status text-vermilion font-semibold';
+            } else {
+              c.classList.remove('border-vermilion', 'border-olive');
+              c.classList.add('border-hairline');
+              badge.textContent = '等待执行';
+              badge.className = 'wf-status text-secondary';
+            }
+          });
+        }
+
+        setCardStage(0);
+        statusBadge.textContent = '① 正在读取 ' + activeMeta.url + ' ...';
+        statusBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-vermilion/15 border border-vermilion/40 text-vermilion self-start sm:self-auto';
+
+        miniTimers.push(setTimeout(function () {
+          setCardStage(1);
+          statusBadge.textContent = '② 正在生成安全沙箱与桌面外壳...';
+        }, 750));
+
+        miniTimers.push(setTimeout(function () {
+          setCardStage(2);
+          statusBadge.textContent = '③ 正在构建 .dmg 与 .exe 安装包...';
+        }, 1500));
+
+        miniTimers.push(setTimeout(function () {
+          setCardStage(3);
+          statusBadge.textContent = '✓ 交付完成：' + activeMeta.appName + ' 客户端已生成';
+          statusBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-olive/15 border border-olive/40 text-olive self-start sm:self-auto';
+        }, 2250));
+      });
+
+      syncAllSections(null);
+      setSimMode('after');
+      setSimOs('mac');
+      setAfterTab('window');
+      updateOfflinePanel();
+    })();
+  </script>
+
+  <!-- =====================================================================
+       HIGH-CLARITY THREE.JS 3D SPATIAL PIPELINE (WITH 2D CANVAS FALLBACK)
+       ===================================================================== -->
+  <script>
+    (function () {
+      var wrapper = document.getElementById('stage-3d-wrapper');
+      var canvas = document.getElementById('canvas-3d');
+      var captionEl = document.getElementById('stage-live-caption');
+      var liveDotEl = document.getElementById('stage-live-dot');
+
+      var hud1 = document.getElementById('hud-station-1');
+      var hud2 = document.getElementById('hud-station-2');
+      var hud3 = document.getElementById('hud-station-3');
+
+      var stepButtons = document.querySelectorAll('.pipeline-step-btn');
+      var btnAutoplay = document.getElementById('btn-toggle-autoplay');
+      var btnResetCam = document.getElementById('btn-reset-cam');
+
+      var theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      var urlStr = 'https://linear.app';
+      var appName = 'Linear';
+      var isAutoPlaying = true;
+      var activeStep = 1;
+      var cycleTimer = 0;
+
+      var stepDescriptions = {
+        1: '① 读取网址信息：自动识别网页登录方式、可信域名边界与文件下载行为。',
+        2: '② 沙箱隔离与桌面壳：装配 contextIsolation 沙箱玻璃罩与原生桌面窗口外壳。',
+        3: '③ 打包 .dmg / .exe：构建双端独立安装包与 SHA256 校验清单并交付工作空间。',
+      };
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        var radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function setActiveStepUI(stepNum, updateCaption) {
+        activeStep = stepNum;
+        stepButtons.forEach(function (btn) {
+          var s = Number(btn.getAttribute('data-pipeline-step'));
+          var titleSpan = btn.querySelector('span:first-child');
+          var badgeSpan = btn.querySelector('.step-badge');
+          if (s === stepNum) {
+            btn.classList.remove('border', 'border-hairline', 'border-olive/60');
+            btn.classList.add('border-2', 'border-vermilion');
+            titleSpan.className = 'text-ink font-bold';
+            badgeSpan.className = 'step-badge text-vermilion font-semibold';
+            badgeSpan.textContent = '进行中';
+          } else if (s < stepNum) {
+            btn.classList.remove('border-2', 'border-vermilion', 'border-hairline');
+            btn.classList.add('border', 'border-olive/60');
+            titleSpan.className = 'text-ink font-medium';
+            badgeSpan.className = 'step-badge text-olive';
+            badgeSpan.textContent = '已完成 ✓';
+          } else {
+            btn.classList.remove('border-2', 'border-vermilion', 'border-olive/60');
+            btn.classList.add('border', 'border-hairline');
+            titleSpan.className = 'text-secondary font-medium';
+            badgeSpan.className = 'step-badge text-secondary';
+            badgeSpan.textContent = '站点 0' + s;
+          }
+        });
+
+        if (updateCaption) {
+          captionEl.textContent = stepDescriptions[stepNum];
+        }
+      }
+
+      function initPipelineScene() {
+        var THREE = window.THREE;
+        var renderer = null;
+
+        if (THREE) {
+          try {
+            renderer = new THREE.WebGLRenderer({
+              canvas: canvas,
+              antialias: true,
+              alpha: true,
+              powerPreference: 'high-performance',
+            });
+          } catch (e) {
+            renderer = null;
+          }
+        }
+
+        if (!renderer) {
+          // =================================================================
+          // CANVAS 2D 高清流水线降级渲染
+          // =================================================================
+          var ctx = canvas.getContext('2d');
+          var packets2d = [0, 0.25, 0.5, 0.75];
+
+          function resize2D() {
+            var w = wrapper.clientWidth || 800;
+            var h = wrapper.clientHeight || 480;
+            canvas.width = w * 2;
+            canvas.height = h * 2;
+          }
+          resize2D();
+          window.addEventListener('resize', resize2D);
+
+          window.addEventListener('sitewrap:theme', function (e) { theme = e.detail.theme; });
+          window.addEventListener('sitewrap:url', function (e) {
+            urlStr = e.detail.url;
+            appName = e.detail.appName;
+          });
+
+          stepButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              setActiveStepUI(Number(btn.getAttribute('data-pipeline-step')), true);
+            });
+          });
+
+          btnAutoplay.addEventListener('click', function () {
+            isAutoPlaying = !isAutoPlaying;
+            btnAutoplay.textContent = isAutoPlaying ? '⏸ 暂停自动演示' : '▶ 自动循环演示';
+          });
+
+          function draw2D() {
+            requestAnimationFrame(draw2D);
+            var w = canvas.width;
+            var h = canvas.height;
+            var isLight = theme === 'light';
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = isLight ? '#F8F6F1' : '#161310';
+            ctx.fillRect(0, 0, w, h);
+
+            var yMid = h * 0.48;
+            var x1 = w * 0.17;
+            var x2 = w * 0.50;
+            var x3 = w * 0.83;
+
+            ctx.strokeStyle = '#EA4436';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(x1 + 130, yMid);
+            ctx.lineTo(x2 - 115, yMid);
+            ctx.moveTo(x2 + 115, yMid);
+            ctx.lineTo(x3 - 140, yMid);
+            ctx.stroke();
+
+            if (isAutoPlaying) {
+              for (var i = 0; i < packets2d.length; i++) {
+                packets2d[i] = (packets2d[i] + 0.006) % 1;
+                var px = (x1 + 130) + packets2d[i] * ((x3 - 140) - (x1 + 130));
+                ctx.fillStyle = packets2d[i] < 0.5 ? '#EA4436' : '#8FBF28';
+                ctx.beginPath();
+                ctx.arc(px, yMid, 12, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+            ctx.strokeStyle = '#EA4436';
+            ctx.lineWidth = 4;
+            drawRoundRect(ctx, x1 - 130, yMid - 85, 260, 170, 24);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#EA4436';
+            ctx.font = '700 22px "JetBrains Mono", monospace';
+            ctx.fillText('01 · 输入网址', x1 - 102, yMid - 32);
+            ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+            ctx.fillText(urlStr.slice(0, 20), x1 - 102, yMid + 16);
+
+            ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+            ctx.strokeStyle = '#D99B38';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(x2, yMid, 110, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#D99B38';
+            ctx.fillText('02 · /sitewrap', x2 - 88, yMid - 8);
+            ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+            ctx.fillText('沙箱与桌面外壳', x2 - 68, yMid + 28);
+
+            ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+            ctx.strokeStyle = '#8FBF28';
+            ctx.lineWidth = 4;
+            drawRoundRect(ctx, x3 - 140, yMid - 95, 280, 190, 24);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#8FBF28';
+            ctx.fillText('03 · 桌面应用交付', x3 - 112, yMid - 40);
+            ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+            ctx.fillText(appName + '-arm64.dmg', x3 - 112, yMid + 8);
+            ctx.fillStyle = '#D99B38';
+            ctx.fillText('Setup-x64.exe', x3 - 112, yMid + 46);
+          }
+
+          draw2D();
+          return;
+        }
+
+        // ===================================================================
+        // HIGH-CONTRAST THREE.JS r128 3D SPATIAL PIPELINE
+        // ===================================================================
+        var initW = wrapper.clientWidth || 960;
+        var initH = wrapper.clientHeight || 500;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(initW, initH);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 100);
+
+        // 相机球坐标 + 焦点平滑过渡（自带鼠标与触控拖拽，零外部依赖）
+        var camPresets = {
+          overview: { target: new THREE.Vector3(0, 0.15, 0), theta: 0, phi: 1.32, radius: 12.2 },
+          1: { target: new THREE.Vector3(-4.35, 0.15, 0), theta: 0.08, phi: 1.34, radius: 6.4 },
+          2: { target: new THREE.Vector3(0, 0.15, 0), theta: 0, phi: 1.34, radius: 6.2 },
+          3: { target: new THREE.Vector3(4.35, 0.2, 0), theta: -0.08, phi: 1.34, radius: 6.4 },
+        };
+
+        var curTarget = camPresets.overview.target.clone();
+        var goalTarget = camPresets.overview.target.clone();
+        var curTheta = camPresets.overview.theta;
+        var goalTheta = camPresets.overview.theta;
+        var curPhi = camPresets.overview.phi;
+        var goalPhi = camPresets.overview.phi;
+        var curRadius = camPresets.overview.radius;
+        var goalRadius = camPresets.overview.radius;
+
+        function updateCameraFromSpherical() {
+          var sinPhi = Math.sin(curPhi);
+          camera.position.set(
+            curTarget.x + curRadius * sinPhi * Math.sin(curTheta),
+            curTarget.y + curRadius * Math.cos(curPhi),
+            curTarget.z + curRadius * sinPhi * Math.cos(curTheta)
+          );
+          camera.lookAt(curTarget);
+        }
+        updateCameraFromSpherical();
+
+        function focusCamera(presetKey) {
+          var p = camPresets[presetKey] || camPresets.overview;
+          goalTarget.copy(p.target);
+          goalTheta = p.theta;
+          goalPhi = p.phi;
+          goalRadius = p.radius;
+        }
+
+        // 鼠标与触摸拖拽旋转
+        var isDragging = false;
+        var prevX = 0;
+        var prevY = 0;
+
+        function onPointerDown(clientX, clientY) {
+          isDragging = true;
+          prevX = clientX;
+          prevY = clientY;
+        }
+
+        function onPointerMove(clientX, clientY) {
+          if (!isDragging) return;
+          var dx = clientX - prevX;
+          var dy = clientY - prevY;
+          prevX = clientX;
+          prevY = clientY;
+          goalTheta = Math.max(-0.95, Math.min(0.95, goalTheta - dx * 0.0065));
+          goalPhi = Math.max(0.75, Math.min(1.52, goalPhi - dy * 0.0055));
+        }
+
+        function onPointerUp() {
+          isDragging = false;
+        }
+
+        canvas.addEventListener('mousedown', function (e) { onPointerDown(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', function (e) { onPointerMove(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 1) {
+            onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        canvas.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 1) {
+            onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        canvas.addEventListener('touchend', onPointerUp);
+
+        // 三点布光
+        var hemiLight = new THREE.HemisphereLight(0xffffff, 0x2b2520, 1.3);
+        scene.add(hemiLight);
+
+        var keyLight = new THREE.DirectionalLight(0xfff7ec, 2.0);
+        keyLight.position.set(4, 9, 8);
+        scene.add(keyLight);
+
+        var fillLight = new THREE.DirectionalLight(0xea4436, 0.9);
+        fillLight.position.set(-7, 4, 5);
+        scene.add(fillLight);
+
+        // 3/4 建筑工程网格舞台
+        var gridHelper = new THREE.GridHelper(24, 30, 0xea4436, 0x453e37);
+        gridHelper.position.y = -1.55;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.34;
+        scene.add(gridHelper);
+
+        // 高清 2x 纹理生成器
+        function makeBrowserTexture(currentUrl, isLight) {
+          var c = document.createElement('canvas');
+          c.width = 640;
+          c.height = 440;
+          var ctx = c.getContext('2d');
+
+          ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+          drawRoundRect(ctx, 6, 6, 628, 428, 28);
+          ctx.fill();
+
+          ctx.strokeStyle = '#EA4436';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.fillStyle = isLight ? '#F4F1EA' : '#181411';
+          ctx.fillRect(12, 12, 616, 62);
+
+          ['#EA4436', '#D99B38', '#8FBF28'].forEach(function (col, i) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(42 + i * 24, 43, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+          ctx.font = '700 18px "JetBrains Mono", monospace';
+          ctx.fillText('BROWSER URL · INPUT', 132, 49);
+
+          ctx.fillStyle = isLight ? '#F8F6F1' : '#110F0D';
+          drawRoundRect(ctx, 32, 102, 576, 72, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#EA4436';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#EA4436';
+          ctx.font = '700 25px "JetBrains Mono", monospace';
+          var shortU = currentUrl.length > 26 ? currentUrl.slice(0, 26) + '…' : currentUrl;
+          ctx.fillText(shortU, 54, 146);
+
+          ctx.fillStyle = isLight ? '#EFECE5' : '#2D2822';
+          drawRoundRect(ctx, 32, 198, 170, 145, 14);
+          ctx.fill();
+          drawRoundRect(ctx, 222, 198, 386, 64, 14);
+          ctx.fill();
+          drawRoundRect(ctx, 222, 278, 386, 65, 14);
+          ctx.fill();
+
+          ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+          ctx.font = '700 18px "Noto Sans SC", sans-serif';
+          ctx.fillText('导航侧栏', 78, 276);
+          ctx.fillText('网页核心工作区视图', 250, 236);
+          ctx.fillStyle = '#8FBF28';
+          ctx.font = '700 17px "JetBrains Mono", monospace';
+          ctx.fillText('✓ 识别登录方式与可信域名', 250, 316);
+
+          ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillText('NO FORM · NO PASSWORD', 34, 392);
+
+          var tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        }
+
+        function makeSandboxCubeTexture(isLight) {
+          var c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          var ctx = c.getContext('2d');
+
+          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.94)' : 'rgba(34,30,26,0.94)';
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.strokeStyle = '#D99B38';
+          ctx.lineWidth = 14;
+          ctx.strokeRect(14, 14, 484, 484);
+
+          ctx.strokeStyle = 'rgba(234,68,54,0.4)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(42, 42, 428, 428);
+
+          ctx.fillStyle = '#EA4436';
+          ctx.font = '800 34px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('SANDBOX', 256, 200);
+
+          ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+          ctx.font = '700 28px "JetBrains Mono", monospace';
+          ctx.fillText('contextIsolation', 256, 256);
+
+          ctx.fillStyle = '#8FBF28';
+          ctx.font = '700 26px "Noto Sans SC", sans-serif';
+          ctx.fillText('安全隔离沙箱', 256, 318);
+
+          var tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        }
+
+        function makeDesktopAppTexture(name, currentUrl, isLight) {
+          var c = document.createElement('canvas');
+          c.width = 720;
+          c.height = 490;
+          var ctx = c.getContext('2d');
+
+          ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+          ctx.fillRect(0, 0, 720, 490);
+
+          ctx.fillStyle = isLight ? '#F4F1EA' : '#181411';
+          ctx.fillRect(0, 0, 720, 54);
+          ctx.fillRect(0, 54, 176, 436);
+
+          ['#EA4436', '#D99B38', '#8FBF28'].forEach(function (col, i) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(28 + i * 22, 27, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+          ctx.font = '700 18px "JetBrains Mono", monospace';
+          ctx.fillText(name + ' Desktop Client', 110, 33);
+
+          ['桌面主窗口', '下载自动归档', '多账号隔离', '断网保护页'].forEach(function (item, idx) {
+            var y = 80 + idx * 48;
+            if (idx === 0) {
+              ctx.fillStyle = '#EA4436';
+              drawRoundRect(ctx, 14, y, 148, 36, 10);
+              ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+            } else {
+              ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+            }
+            ctx.font = '700 14px "Noto Sans SC", sans-serif';
+            ctx.fillText(item, 26, y + 23);
+          });
+
+          ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+          ctx.font = '800 28px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+          ctx.fillText(name + ' 原生客户端', 206, 112);
+
+          ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillText(currentUrl, 206, 146);
+
+          [
+            { label: 'SECURITY', val: '沙箱隔离已开启', col: '#8FBF28' },
+            { label: 'WORKSPACE', val: 'Documents/' + name, col: '#D99B38' },
+          ].forEach(function (box, i) {
+            var bx = 206 + i * 246;
+            ctx.fillStyle = isLight ? '#F8F6F1' : '#110F0D';
+            drawRoundRect(ctx, bx, 178, 232, 106, 14);
+            ctx.fill();
+            ctx.strokeStyle = isLight ? 'rgba(23,20,17,0.14)' : 'rgba(244,241,234,0.14)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isLight ? '#5C554C' : '#ABA398';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.fillText(box.label, bx + 18, 212);
+
+            ctx.fillStyle = box.col;
+            ctx.font = '700 17px "JetBrains Mono", "Noto Sans SC", sans-serif';
+            ctx.fillText(box.val, bx + 18, 250);
+          });
+
+          ctx.fillStyle = '#8FBF28';
+          ctx.font = '700 16px "JetBrains Mono", monospace';
+          ctx.fillText('✓ READY TO INSTALL (.DMG / .EXE)', 206, 344);
+
+          var tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        }
+
+        function makeInstallerPillTexture(label, accentHex, isLight) {
+          var c = document.createElement('canvas');
+          c.width = 520;
+          c.height = 116;
+          var ctx = c.getContext('2d');
+
+          ctx.fillStyle = isLight ? '#FFFFFF' : '#221E1A';
+          drawRoundRect(ctx, 6, 6, 508, 104, 24);
+          ctx.fill();
+
+          ctx.strokeStyle = accentHex;
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.fillStyle = accentHex;
+          ctx.beginPath();
+          ctx.arc(46, 58, 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+          ctx.font = '700 24px "JetBrains Mono", monospace';
+          ctx.fillText(label, 76, 66);
+
+          var tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        }
+
+        // STATION 01 (LEFT)
+        var station1Group = new THREE.Group();
+        station1Group.position.set(-4.35, 0.15, 0);
+        station1Group.rotation.y = 0.22;
+        scene.add(station1Group);
+
+        var frameMat = new THREE.MeshStandardMaterial({
+          color: theme === 'light' ? 0xe0dad0 : 0x2a2520,
+          metalness: 0.65,
+          roughness: 0.28,
+        });
+        station1Group.add(new THREE.Mesh(new THREE.BoxGeometry(2.75, 1.92, 0.14), frameMat));
+
+        var s1FaceMat = new THREE.MeshBasicMaterial({
+          map: makeBrowserTexture(urlStr, theme === 'light'),
+        });
+        var s1Face = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 1.82), s1FaceMat);
+        s1Face.position.z = 0.075;
+        station1Group.add(s1Face);
+
+        // STATION 02 (CENTER)
+        var station2Group = new THREE.Group();
+        station2Group.position.set(0, 0.15, 0);
+        scene.add(station2Group);
+
+        var brassRingMat = new THREE.MeshStandardMaterial({
+          color: 0xd99b38,
+          emissive: 0xd99b38,
+          emissiveIntensity: 0.22,
+          metalness: 0.78,
+          roughness: 0.22,
+        });
+        var outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.075, 22, 64), brassRingMat);
+        station2Group.add(outerRing);
+
+        var vermilionRingMat = new THREE.MeshStandardMaterial({
+          color: 0xea4436,
+          emissive: 0xea4436,
+          emissiveIntensity: 0.38,
+          metalness: 0.62,
+          roughness: 0.24,
+        });
+        var innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.058, 18, 56), vermilionRingMat);
+        innerRing.rotation.x = Math.PI * 0.34;
+        station2Group.add(innerRing);
+
+        var sandboxCubeMat = new THREE.MeshStandardMaterial({
+          map: makeSandboxCubeTexture(theme === 'light'),
+          roughness: 0.22,
+          metalness: 0.1,
+        });
+        var sandboxCube = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.92), sandboxCubeMat);
+        station2Group.add(sandboxCube);
+
+        // STATION 03 (RIGHT)
+        var station3Group = new THREE.Group();
+        station3Group.position.set(4.35, 0.2, 0);
+        station3Group.rotation.y = -0.22;
+        scene.add(station3Group);
+
+        station3Group.add(new THREE.Mesh(new THREE.BoxGeometry(3.15, 2.18, 0.16), frameMat));
+
+        var appScreenMat = new THREE.MeshBasicMaterial({
+          map: makeDesktopAppTexture(appName, urlStr, theme === 'light'),
+        });
+        var appScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.03, 2.06), appScreenMat);
+        appScreenMesh.position.z = 0.085;
+        station3Group.add(appScreenMesh);
+
+        var pillGeo = new THREE.BoxGeometry(1.92, 0.42, 0.07);
+        var dmgBadgeMat = new THREE.MeshBasicMaterial({
+          map: makeInstallerPillTexture(appName + '-arm64.dmg', '#8FBF28', theme === 'light'),
+        });
+        var dmgBadge = new THREE.Mesh(pillGeo, dmgBadgeMat);
+        dmgBadge.position.set(0.72, 1.32, 0.28);
+        station3Group.add(dmgBadge);
+
+        var exeBadgeMat = new THREE.MeshBasicMaterial({
+          map: makeInstallerPillTexture('Setup-x64.exe', '#D99B38', theme === 'light'),
+        });
+        var exeBadge = new THREE.Mesh(pillGeo, exeBadgeMat);
+        exeBadge.position.set(0.72, -1.28, 0.28);
+        station3Group.add(exeBadge);
+
+        // 光导纤维管与流光数据包
+        var curveLeft = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-2.9, 0.15, 0),
+          new THREE.Vector3(-2.05, 0.45, 0.24),
+          new THREE.Vector3(-1.26, 0.15, 0),
+        ]);
+
+        var curveRightTop = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(1.26, 0.2, 0),
+          new THREE.Vector3(2.05, 0.62, 0.22),
+          new THREE.Vector3(2.75, 0.68, 0.1),
+        ]);
+
+        var curveRightBottom = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(1.26, 0.1, 0),
+          new THREE.Vector3(2.05, -0.36, -0.18),
+          new THREE.Vector3(2.75, -0.46, 0.1),
+        ]);
+
+        var tubeLeftMat = new THREE.MeshBasicMaterial({ color: 0xea4436, transparent: true, opacity: 0.78 });
+        var tubeRightMat = new THREE.MeshBasicMaterial({ color: 0x8fbf28, transparent: true, opacity: 0.78 });
+
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curveLeft, 40, 0.048, 12, false), tubeLeftMat));
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curveRightTop, 40, 0.042, 12, false), tubeRightMat));
+        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curveRightBottom, 40, 0.042, 12, false), tubeRightMat));
+
+        var packetCoreGeo = new THREE.SphereGeometry(0.115, 16, 16);
+        var packetHaloGeo = new THREE.SphereGeometry(0.185, 16, 16);
+        var packets = [];
+
+        function createPacket(curve, hexColor, offset) {
+          var group = new THREE.Group();
+          var core = new THREE.Mesh(packetCoreGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+          var halo = new THREE.Mesh(
+            packetHaloGeo,
+            new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.65 })
+          );
+          group.add(core);
+          group.add(halo);
+          scene.add(group);
+          packets.push({ mesh: group, curve: curve, offset: offset });
+        }
+
+        for (var i = 0; i < 4; i++) {
+          createPacket(curveLeft, 0xea4436, i * 0.25);
+        }
+        for (var j = 0; j < 3; j++) {
+          createPacket(curveRightTop, 0x8fbf28, j * 0.33);
+          createPacket(curveRightBottom, 0xd99b38, j * 0.33 + 0.16);
+        }
+
+        function sync3DMaterials() {
+          var isLight = theme === 'light';
+          gridHelper.material.color.setHex(isLight ? 0xc2b9ac : 0x453e37);
+          gridHelper.material.opacity = isLight ? 0.5 : 0.34;
+          frameMat.color.setHex(isLight ? 0xe0dad0 : 0x2a2520);
+
+          s1FaceMat.map.dispose();
+          s1FaceMat.map = makeBrowserTexture(urlStr, isLight);
+          s1FaceMat.needsUpdate = true;
+
+          sandboxCubeMat.map.dispose();
+          sandboxCubeMat.map = makeSandboxCubeTexture(isLight);
+          sandboxCubeMat.needsUpdate = true;
+
+          appScreenMat.map.dispose();
+          appScreenMat.map = makeDesktopAppTexture(appName, urlStr, isLight);
+          appScreenMat.needsUpdate = true;
+
+          dmgBadgeMat.map.dispose();
+          dmgBadgeMat.map = makeInstallerPillTexture(appName + '-arm64.dmg', '#8FBF28', isLight);
+          dmgBadgeMat.needsUpdate = true;
+
+          exeBadgeMat.map.dispose();
+          exeBadgeMat.map = makeInstallerPillTexture('Setup-x64.exe', '#D99B38', isLight);
+          exeBadgeMat.needsUpdate = true;
+        }
+
+        window.addEventListener('sitewrap:theme', function (e) {
+          theme = e.detail.theme;
+          sync3DMaterials();
+        });
+
+        window.addEventListener('sitewrap:url', function (e) {
+          urlStr = e.detail.url;
+          appName = e.detail.appName;
+          sync3DMaterials();
+        });
+
+        function selectStep(stepNum) {
+          setActiveStepUI(stepNum, true);
+          focusCamera(stepNum);
+        }
+
+        stepButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            isAutoPlaying = false;
+            btnAutoplay.textContent = '▶ 自动循环演示';
+            liveDotEl.className = 'w-2 h-2 rounded-full bg-brass shrink-0';
+            selectStep(Number(btn.getAttribute('data-pipeline-step')));
+          });
+        });
+
+        [hud1, hud2, hud3].forEach(function (hudEl) {
+          hudEl.addEventListener('click', function () {
+            isAutoPlaying = false;
+            btnAutoplay.textContent = '▶ 自动循环演示';
+            liveDotEl.className = 'w-2 h-2 rounded-full bg-brass shrink-0';
+            selectStep(Number(hudEl.getAttribute('data-pipeline-step')));
+          });
+        });
+
+        btnAutoplay.addEventListener('click', function () {
+          isAutoPlaying = !isAutoPlaying;
+          if (isAutoPlaying) {
+            btnAutoplay.textContent = '⏸ 暂停自动演示';
+            liveDotEl.className = 'w-2 h-2 rounded-full bg-olive shrink-0 animate-pulse';
+            focusCamera('overview');
+          } else {
+            btnAutoplay.textContent = '▶ 自动循环演示';
+            liveDotEl.className = 'w-2 h-2 rounded-full bg-brass shrink-0';
+          }
+        });
+
+        btnResetCam.addEventListener('click', function () {
+          focusCamera('overview');
+        });
+
+        // 3D-to-2D 投影 HUD 标牌定位（安全区限制，绝不遮挡底栏）
+        var projVec = new THREE.Vector3();
+        var anchors = [
+          { el: hud1, world: new THREE.Vector3(-4.35, 1.38, 0) },
+          { el: hud2, world: new THREE.Vector3(0, 1.72, 0) },
+          { el: hud3, world: new THREE.Vector3(4.35, 1.78, 0) },
+        ];
+
+        function updateProjectedHUDs() {
+          var w = wrapper.clientWidth;
+          var h = wrapper.clientHeight;
+          if (!w || !h) return;
+
+          anchors.forEach(function (item) {
+            projVec.copy(item.world).project(camera);
+            var x = (projVec.x * 0.5 + 0.5) * w;
+            var y = (-projVec.y * 0.5 + 0.5) * h;
+            var visible = projVec.z < 1 && x > 65 && x < w - 65 && y > 34 && y < h - 84;
+            item.el.style.left = x.toFixed(1) + 'px';
+            item.el.style.top = y.toFixed(1) + 'px';
+            item.el.style.opacity = visible ? '1' : '0';
+            item.el.style.pointerEvents = visible ? 'auto' : 'none';
+          });
+        }
+
+        window.addEventListener('resize', function () {
+          var w = wrapper.clientWidth;
+          var h = wrapper.clientHeight;
+          if (!w || !h) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        });
+
+        var clock = new THREE.Clock();
+        setActiveStepUI(1, true);
+
+        function animate() {
+          requestAnimationFrame(animate);
+          var delta = clock.getDelta();
+          var elapsed = clock.getElapsedTime();
+
+          if (isAutoPlaying) {
+            cycleTimer += delta;
+            var autoIdx = (Math.floor(cycleTimer / 2.2) % 3) + 1;
+            if (autoIdx !== activeStep) {
+              setActiveStepUI(autoIdx, true);
+            }
+
+            var spin = activeStep === 2 ? 2.1 : 1.0;
+            outerRing.rotation.z += delta * 0.75 * spin;
+            outerRing.rotation.y = Math.sin(elapsed * 0.8) * 0.26;
+            innerRing.rotation.y -= delta * 1.35 * spin;
+            innerRing.rotation.x = Math.cos(elapsed * 0.9) * 0.45;
+            sandboxCube.rotation.y += delta * 0.85 * spin;
+            sandboxCube.rotation.x = Math.sin(elapsed * 0.7) * 0.25;
+
+            station1Group.position.y = 0.15 + Math.sin(elapsed * 1.4) * 0.045;
+            station3Group.position.y = 0.20 + Math.cos(elapsed * 1.3) * 0.045;
+            dmgBadge.position.y = 1.32 + Math.sin(elapsed * 1.7) * 0.05;
+            exeBadge.position.y = -1.28 + Math.cos(elapsed * 1.6) * 0.05;
+
+            for (var i = 0; i < packets.length; i++) {
+              var p = packets[i];
+              var t = (elapsed * 0.42 + p.offset) % 1;
+              p.curve.getPointAt(t, p.mesh.position);
+            }
+          }
+
+          curTarget.lerp(goalTarget, 0.08);
+          curTheta += (goalTheta - curTheta) * 0.1;
+          curPhi += (goalPhi - curPhi) * 0.1;
+          curRadius += (goalRadius - curRadius) * 0.08;
+          updateCameraFromSpherical();
+
+          updateProjectedHUDs();
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      }
+
+      if (document.readyState === 'complete') {
+        initPipelineScene();
+      } else {
+        window.addEventListener('load', initPipelineScene);
+      }
+    })();
+  </script>
 </body>
 </html>
