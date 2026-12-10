@@ -226,12 +226,11 @@ check('eval case inventory is present', () => {
 
 check('Markdown relative links resolve', markdownLinks);
 
-check('no old internal names or credentials in repository files', () => {
-  const forbidden = [
-    'ROTATED_CREDENTIAL',
-    'ROTATED_CREDENTIAL',
-    'ROTATED_CREDENTIAL',
-    'ROTATED_IDENTIFIER'
+check('no secret-like credentials are committed', () => {
+  const patterns = [
+    /sk-[A-Za-z0-9]{24,}/g,
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+    /(?:password|passwd|pwd)\s*[:=]\s*['"][^'"]{8,}['"]/i
   ];
   const offenders = [];
   const walk = (dir) => {
@@ -239,16 +238,17 @@ check('no old internal names or credentials in repository files', () => {
       if (['.git', 'node_modules'].includes(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (/\.(md|json|mjs|ts|js|yml|yaml)$/.test(entry.name)) {
+      else if (/\.(md|json|mjs|ts|js|yml|yaml|html|css)$/.test(entry.name)) {
         const text = fs.readFileSync(full, 'utf8');
-        for (const needle of forbidden) {
-          if (text.includes(needle)) offenders.push(`${path.relative(root, full)}: ${needle}`);
+        for (const pattern of patterns) {
+          pattern.lastIndex = 0;
+          if (pattern.test(text)) offenders.push(path.relative(root, full));
         }
       }
     }
   };
   walk(root);
-  assert.deepEqual(offenders, []);
+  assert.deepEqual([...new Set(offenders)], []);
 });
 
 const failed = checks.filter((item) => !item.ok);
