@@ -1,7 +1,7 @@
 {
   "name": "sitewrap",
   "version": "1.1.0",
-  "status": "private-preview",
+  "status": "public-preview",
   "entrypoint": "SKILL.md",
   "architecture": "README.md",
   "purpose": "URL-first, stage-gated workflow for wrapping websites into Electron desktop clients.",
