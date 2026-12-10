@@ -1,32 +1,39 @@
 <div align="center">
 
-<img src="assets/sitewrap-banner.svg" alt="SiteWrap — URL in. Desktop app out." width="100%">
+<img src="assets/sitewrap-banner.svg" alt="SiteWrap — 网址进来，应用交付" width="100%">
 
 <br>
 <br>
 
 # SiteWrap
 
-**URL in. Desktop app out.**
+**一个网址，一个桌面应用。**
 
 给一个网址，交付一个安全、可安装、可美化的桌面客户端。
 
 <br>
 
 <a href="https://github.com/ARobin001/SiteWrap/actions/workflows/validate.yml">
-  <img src="https://github.com/ARobin001/SiteWrap/actions/workflows/validate.yml/badge.svg?branch=main" alt="Validate">
+  <img src="https://github.com/ARobin001/SiteWrap/actions/workflows/validate.yml/badge.svg?branch=main" alt="验证状态">
 </a>
-<img src="https://img.shields.io/badge/version-1.1.0-171411?style=flat-square" alt="v1.1.0">
-<img src="https://img.shields.io/badge/status-private_preview-c68a2d?style=flat-square" alt="Private preview">
-<img src="https://img.shields.io/badge/mode-URL--first-ea4436?style=flat-square" alt="URL-first">
-<img src="https://img.shields.io/badge/stack-Electron_%7C_TypeScript_%7C_Forge-171411?style=flat-square" alt="Electron, TypeScript, Forge">
+<img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.1.0-171411?style=flat-square" alt="版本 1.1.0">
+<img src="https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%85%AC%E5%BC%80%E9%A2%84%E8%A7%88-c68a2d?style=flat-square" alt="公开预览">
+<img src="https://img.shields.io/badge/%E6%A8%A1%E5%BC%8F-URL_%E4%BC%98%E5%85%88-ea4436?style=flat-square" alt="URL 优先">
+<img src="https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-Electron_%7C_TypeScript_%7C_Forge-171411?style=flat-square" alt="技术栈">
+
+<br>
+<br>
+
+<a href="https://arobin001.github.io/SiteWrap/">官网</a> ·
+<a href="https://github.com/ARobin001/SiteWrap">GitHub</a> ·
+<a href="https://github.com/ARobin001/SiteWrap/blob/main/SKILL.md">Skill 定义</a>
 
 </div>
 
 <br>
 
-> **No questionnaires. No passwords. No authorization paperwork.**  
-> The user provides a URL. The AI handles recon, defaults, security, desktop shell, packaging, and acceptance.
+> **不填表。不接触密码。不提交授权材料。**  
+> 用户给一个网址，AI 负责侦察、默认配置、安全封装、桌面外壳、打包和验收。
 
 ```text
 /sitewrap https://example.com
@@ -34,45 +41,45 @@
 
 <br>
 
-## Quickstart
+## 一行开始
 
 ```bash
 git clone https://github.com/ARobin001/SiteWrap.git ~/.claude/skills/sitewrap
 ```
 
-Then, inside Claude:
+然后在 Claude 中：
 
 ```text
 /sitewrap https://your-app.com
 ```
 
-That's the whole onboarding.
+这就是全部接入步骤。
 
 <br>
 
-## How it works
+## 会发生什么
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-**01 · Recon**
+**01 · 读取**
 
-The AI opens the URL, reads the login flow, trusted origins, download behavior, permissions, and visual signals.
-
-</td>
-<td width="33%" valign="top">
-
-**02 · Wrap**
-
-It generates the Electron security skeleton, native desktop shell, settings, download archive, workspace, and error states.
+AI 自动打开网址，读取登录方式、可信域名、下载行为、权限需求和视觉信号。
 
 </td>
 <td width="33%" valign="top">
 
-**03 · Ship**
+**02 · 封装**
 
-It packages DMG / NSIS installers, runs the acceptance matrix, and honestly labels any unsigned RC.
+生成 Electron 安全骨架、原生桌面外壳、设置页、下载中心、工作空间和错误状态。
+
+</td>
+<td width="33%" valign="top">
+
+**03 · 交付**
+
+打包 macOS DMG / Windows NSIS，执行验收矩阵；没有签名证书就明确标记未签名 RC。
 
 </td>
 </tr>
@@ -80,34 +87,34 @@ It packages DMG / NSIS installers, runs the acceptance matrix, and honestly labe
 
 <br>
 
-## What you get
+## 你会得到
 
 | | |
 |---|---|
-| **Desktop shell** | Native window, app icon, menu, shortcuts, single instance, window memory, notifications. |
-| **Local workspace** | Document-root workspace, generic type folders, configurable path, disk/permission checks. |
-| **Download archive** | Intercepts only user-initiated downloads; progress, retry, open, reveal, save-as, no silent overwrite. |
-| **Account isolation** | Stable account identifiers, per-account download history, clean logout/switch behavior. |
-| **Security** | `contextIsolation`, `sandbox`, `webSecurity`, strict navigation, minimal IPC, TLS verification. |
-| **Real packaging** | Electron Forge, macOS DMG, Windows NSIS, SHA-256, checksums, release notes. |
-| **Beautification** | Polished native surfaces by default; optional opt-in CSS layer that can be disabled or rolled back. |
+| **桌面外壳** | 原生窗口、应用图标、菜单、快捷键、单实例、窗口记忆、下载完成通知。 |
+| **本地工作空间** | 文档目录工作空间、通用类型目录、可配置路径、磁盘和权限检查。 |
+| **下载归档** | 只接管用户主动下载；进度、重试、打开、定位、另存为，绝不静默覆盖。 |
+| **账号隔离** | 稳定账号标识、按账号分区下载记录、干净退出与切换。 |
+| **安全边界** | `contextIsolation`、`sandbox`、`webSecurity`、严格导航、最小 IPC、TLS 校验。 |
+| **真实安装包** | Electron Forge、macOS DMG、Windows NSIS、SHA-256、发布说明。 |
+| **可选美化** | 默认打磨本地页面；可选 CSS 视觉层，支持关闭和回滚。 |
 
 <br>
 
-## Designed for AI execution
+## 为 AI 执行而设计
 
-SiteWrap is not a pile of prompts. It is a **stage-gated skill** with:
+SiteWrap 不是一组散装 Prompt，而是一套有门禁的 Skill：
 
-- 8 execution gates
-- 8 professional references
-- 6 project templates
-- 4 validation tools
-- 13 behavior and safety eval cases
-- 14 self-tests
-- Sanitized case study
-- CI on every push
+- 8 道执行门禁
+- 8 份专业参考
+- 6 份项目模板
+- 4 个校验工具
+- 13 条行为与安全评测用例
+- 14 项自测
+- 已脱敏的内部系统案例
+- 每次 push 自动 CI
 
-Every run leaves an audit trail:
+每次封装的审计产物：
 
 ```text
 docs/wrapper/
@@ -120,111 +127,113 @@ docs/wrapper/
 
 <br>
 
-## Safe by default
+## 默认安全
 
-URL-first does not mean careless.
+URL 优先，不等于没有边界。
 
-**Never**:
+**绝不做**：
 
-- bypass login, paywalls, DRM, CAPTCHA, or access controls
-- collect passwords, cookies, tokens, or private data
-- impersonate a third-party official product
-- bulk-scrape or clone an entire site
-- mark a half-finished download as saved
-- call an unsigned build a signed production release
-- substitute macOS test results for Windows real-machine acceptance
+- 绕过登录、付费墙、DRM、验证码或访问控制
+- 采集密码、Cookie、Token 或非主动下载的私有数据
+- 冒充第三方官方产品
+- 批量抓取或克隆整站内容
+- 把未完成的下载标记为已保存
+- 把未签名包说成正式签名版
+- 用 macOS 结果代替 Windows 真机验收
 
-**Always**:
+**始终做**：
 
-- load the real login page and let the user sign in
-- keep the renderer sandboxed
-- validate every local path and IPC sender
-- verify file size before reporting “saved”
-- fail loudly on disk, permission, or network errors
-- generate the wrapper spec as a reviewable artifact
+- 加载真实登录页，让用户本人登录
+- 保持渲染器沙箱
+- 校验每个本地路径和 IPC 来源
+- 确认文件字节数后再报告“已保存”
+- 在磁盘、权限、网络错误时明确失败
+- 把封装规格保存为可复核产物
 
 <br>
 
-## Sensible defaults
+## 合理默认值
 
-No form required. The first run generates:
+不需要填表。首次运行自动生成：
 
 ```text
-App name      page title → domain fallback
-App ID        com.sitewrap.<host>
-Icon          neutral SiteWrap mark (supplied logo optional)
-Mode          Light wrapper — no remote UI rewrite
-Workspace     Documents/<AppName>/ + type folders
-Downloads     user-initiated only; extension fallback
-Styling       native shell; remote CSS disabled by default
-Signing       none → unsigned RC
-Platforms     current host first; cross-build when possible
+应用名      页面标题 → 域名兜底
+应用 ID     com.sitewrap.<host>
+图标        中性 SiteWrap 图标（用户提供 Logo 才替换）
+模式        Light wrapper — 不重写远端页面
+工作空间    Documents/<AppName>/ + 类型目录
+下载        仅用户主动下载；扩展名兜底
+美化        原生外壳；远端 CSS 默认关闭
+签名        无证书 → 未签名 RC
+平台        当前主机优先；有条件再交叉构建
 ```
 
-See [`templates/wrapper-spec.example.json`](templates/wrapper-spec.example.json) for the complete contract.
+完整契约见 [`templates/wrapper-spec.example.json`](templates/wrapper-spec.example.json)。
 
 <br>
 
-## Before / after
+## 封装前后
 
 ```text
-Before                          After
+封装前                          封装后
 ─────────────────────────────   ────────────────────────────────
-browser tab + bookmarks    →    installable desktop app
-downloads scattered        →    workspace + typed archive
-no offline/error state     →    native offline and error pages
-no app identity            →    icon, menu, shortcuts, notifications
-manual packaging           →    Forge + DMG / NSIS + checksums
+浏览器标签 + 收藏夹        →    可安装桌面客户端
+下载文件散落               →    工作空间 + 类型归档
+没有离线/错误状态          →    原生离线页和错误页
+没有应用身份               →    图标、菜单、快捷键、通知
+手工打包                   →    Forge + DMG / NSIS + 校验值
 ```
 
 <br>
 
-## Repository
+## 仓库结构
 
 ```text
 SiteWrap/
-├── SKILL.md              # agent entrypoint + gates
-├── ARCHITECTURE.md       # skill architecture
-├── references/           # recon, security, shell, downloads, beauty, packaging
-├── templates/            # recon, spec, security, acceptance, AI prompt
-├── scripts/              # init, validate, audit, release checks
-├── evals/                # behavior and safety cases
-├── examples/             # sanitized internal-system case study
-├── tests/                # self-tests and fixtures
+├── SKILL.md              # Agent 入口 + 门禁
+├── ARCHITECTURE.md       # Skill 架构
+├── references/           # 侦察、安全、外壳、下载、美化、打包
+├── templates/            # 侦察、规格、安全、验收、AI 指令
+├── scripts/              # 初始化、校验、审计、发布检查
+├── evals/                # 行为与安全用例
+├── examples/             # 已脱敏的内部系统案例
+├── tests/                # 自测与 fixtures
+├── site/                 # GitHub Pages 官网
 └── assets/
 ```
 
 <br>
 
-## Documentation
+## 文档
 
-- [Skill workflow & gates](SKILL.md)
-- [Skill architecture](ARCHITECTURE.md)
-- [Recon playbook](references/01-recon-playbook.md)
-- [Electron security baseline](references/02-security-baseline.md)
-- [Desktop shell specification](references/03-desktop-shell.md)
-- [Download & workspace contract](references/04-download-workspace.md)
-- [Beautification policy](references/05-beautification-layer.md)
-- [Packaging & release](references/06-packaging-release.md)
-- [Acceptance matrix](references/07-acceptance-matrix.md)
-- [Anti-patterns](references/08-anti-patterns.md)
-
-<br>
-
-## Status
-
-`v1.1.0 · private preview · Node 22`
-
-SiteWrap has been exercised on an internal business system. The repository contains no customer data, production credentials, or model keys. Signing credentials are intentionally not stored here.
+- [Skill 工作流与门禁](SKILL.md)
+- [Skill 架构](ARCHITECTURE.md)
+- [侦察 Playbook](references/01-recon-playbook.md)
+- [Electron 安全基线](references/02-security-baseline.md)
+- [桌面外壳规范](references/03-desktop-shell.md)
+- [下载与工作空间契约](references/04-download-workspace.md)
+- [美化策略](references/05-beautification-layer.md)
+- [打包与发布](references/06-packaging-release.md)
+- [验收矩阵](references/07-acceptance-matrix.md)
+- [反模式](references/08-anti-patterns.md)
+- [官网](https://arobin001.github.io/SiteWrap/)
 
 <br>
 
-## License
+## 状态
 
-Private preview. **All rights reserved** until an explicit license is added.  
-Do not redistribute third-party branded wrappers without the rights to do so.
+`v1.1.0 · 公开预览 · Node 22`
+
+SiteWrap 已在一个内部业务系统上完成端到端验证。仓库不包含客户数据、生产凭据或模型密钥。签名证书不会存放在仓库中。
+
+<br>
+
+## 许可
+
+公开预览仓库目前保留所有权利（All rights reserved），尚未附加开源许可证。  
+在明确添加 License 前，不授予复制、分发或商业再许可权利。使用第三方品牌做对外分发前，请确认相应权利。
 
 <div align="center">
 <br>
-<sub>Built for the moment when a URL should be an app.</sub>
+<sub>为“这个网址应该是一个应用”的时刻而做。</sub>
 </div>

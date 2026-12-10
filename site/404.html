@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — SiteWrap</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .notfound { min-height: 100vh; display: grid; place-items: center; padding: 40px 24px; text-align: center; }
+    .notfound-inner { max-width: 560px; }
+    .notfound img { width: 64px; height: 64px; margin: 0 auto 32px; }
+    .notfound-code { color: var(--red); font-family: var(--mono); font-size: 11px; letter-spacing: .16em; }
+    .notfound h1 { margin: 15px 0 0; font-size: clamp(44px, 8vw, 76px); line-height: .95; letter-spacing: -.055em; }
+    .notfound h1 em { color: var(--accent); font-family: var(--serif); font-weight: 400; }
+    .notfound p { margin: 20px auto 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .notfound .button { margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <main class="notfound">
+    <div class="notfound-inner">
+      <img src="./assets/sitewrap.svg" alt="">
+      <div class="notfound-code">404 / 页面不存在</div>
+      <h1>走错了 <em>方向。</em></h1>
+      <p>你访问的页面不存在。回到首页，给一个网址，让 AI 重新开始。</p>
+      <a class="button button-primary" href="./">回到 SiteWrap 首页</a>
+    </div>
+  </main>
+</body>
+</html>

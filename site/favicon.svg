@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="SiteWrap">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2b2520"/>
+      <stop offset="1" stop-color="#171411"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="48" y1="36" x2="208" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb02e"/>
+      <stop offset=".52" stop-color="#ea4436"/>
+      <stop offset="1" stop-color="#8fbf28"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect x="46" y="58" width="164" height="126" rx="18" fill="none" stroke="url(#accent)" stroke-width="12"/>
+  <path d="M46 91h164" stroke="url(#accent)" stroke-width="12"/>
+  <circle cx="69" cy="75" r="5" fill="#ffb02e"/>
+  <circle cx="86" cy="75" r="5" fill="#ea4436"/>
+  <circle cx="103" cy="75" r="5" fill="#8fbf28"/>
+  <path d="M95 121h66v44H95z" fill="none" stroke="#fffdf9" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M113 143h30m0 0-12-12m12 12-12 12" stroke="#fffdf9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 201h116" stroke="#fffdf9" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/>
+</svg>

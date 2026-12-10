@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arobin001.github.io/SiteWrap/sitemap.xml
