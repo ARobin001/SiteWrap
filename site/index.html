@@ -1243,7 +1243,8 @@
           el.textContent = m.workspace.replace(/\/$/, '');
         });
 
-        document.getElementById('offline-target-url').textContent = m.url;
+        var offlineTargetEl = document.getElementById('offline-target-url');
+        if (offlineTargetEl) offlineTargetEl.textContent = m.url;
 
         document.getElementById('sim-out-dmg').textContent = m.appName + '-arm64.dmg';
         document.getElementById('sim-out-exe').textContent = m.appName + '-Setup-x64.exe';
@@ -1786,10 +1787,26 @@
             ctx.stroke();
             ctx.fillStyle = '#8FBF28';
             ctx.fillText('03 · 桌面应用交付', x3 - 112, yMid - 40);
-            ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
-            ctx.fillText(appName + '-arm64.dmg', x3 - 112, yMid + 8);
-            ctx.fillStyle = '#D99B38';
-            ctx.fillText('Setup-x64.exe', x3 - 112, yMid + 46);
+
+            [
+              { x: x3 - 132, accent: '#8FBF28', platform: 'macOS', file: appName + '-arm64.dmg' },
+              { x: x3 + 8, accent: '#D99B38', platform: 'Windows', file: 'Setup-x64.exe' },
+            ].forEach(function (pill) {
+              ctx.fillStyle = isLight ? '#F8F6F1' : '#110F0D';
+              ctx.strokeStyle = pill.accent;
+              ctx.lineWidth = 3;
+              drawRoundRect(ctx, pill.x, yMid + 4, 124, 64, 12);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = pill.accent;
+              ctx.font = '700 13px "JetBrains Mono", monospace';
+              ctx.fillText(pill.platform, pill.x + 14, yMid + 26);
+
+              ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
+              ctx.font = '700 11px "JetBrains Mono", monospace';
+              ctx.fillText(pill.file, pill.x + 14, yMid + 50);
+            });
           }
 
           draw2D();
@@ -2103,7 +2120,12 @@
           ctx.fill();
 
           ctx.fillStyle = isLight ? '#171411' : '#F4F1EA';
-          ctx.font = '700 24px "JetBrains Mono", monospace';
+          var fontSize = 26;
+          ctx.font = '700 ' + fontSize + 'px "JetBrains Mono", monospace';
+          while (fontSize > 13 && ctx.measureText(label).width > 422) {
+            fontSize -= 1;
+            ctx.font = '700 ' + fontSize + 'px "JetBrains Mono", monospace';
+          }
           ctx.fillText(label, 76, 66);
 
           var tex = new THREE.CanvasTexture(c);
@@ -2180,19 +2202,19 @@
         appScreenMesh.position.z = 0.085;
         station3Group.add(appScreenMesh);
 
-        var pillGeo = new THREE.BoxGeometry(1.92, 0.42, 0.07);
+        var pillGeo = new THREE.BoxGeometry(2.2, 0.48, 0.07);
         var dmgBadgeMat = new THREE.MeshBasicMaterial({
-          map: makeInstallerPillTexture(appName + '-arm64.dmg', '#8FBF28', theme === 'light'),
+          map: makeInstallerPillTexture('macOS · ' + appName + '-arm64.dmg', '#8FBF28', theme === 'light'),
         });
         var dmgBadge = new THREE.Mesh(pillGeo, dmgBadgeMat);
-        dmgBadge.position.set(0.72, 1.32, 0.28);
+        dmgBadge.position.set(-1.16, -1.5, 0.28);
         station3Group.add(dmgBadge);
 
         var exeBadgeMat = new THREE.MeshBasicMaterial({
-          map: makeInstallerPillTexture('Setup-x64.exe', '#D99B38', theme === 'light'),
+          map: makeInstallerPillTexture('Windows · Setup-x64.exe', '#D99B38', theme === 'light'),
         });
         var exeBadge = new THREE.Mesh(pillGeo, exeBadgeMat);
-        exeBadge.position.set(0.72, -1.28, 0.28);
+        exeBadge.position.set(1.16, -1.5, 0.28);
         station3Group.add(exeBadge);
 
         // 光导纤维管与流光数据包
@@ -2265,11 +2287,11 @@
           appScreenMat.needsUpdate = true;
 
           dmgBadgeMat.map.dispose();
-          dmgBadgeMat.map = makeInstallerPillTexture(appName + '-arm64.dmg', '#8FBF28', isLight);
+          dmgBadgeMat.map = makeInstallerPillTexture('macOS · ' + appName + '-arm64.dmg', '#8FBF28', isLight);
           dmgBadgeMat.needsUpdate = true;
 
           exeBadgeMat.map.dispose();
-          exeBadgeMat.map = makeInstallerPillTexture('Setup-x64.exe', '#D99B38', isLight);
+          exeBadgeMat.map = makeInstallerPillTexture('Windows · Setup-x64.exe', '#D99B38', isLight);
           exeBadgeMat.needsUpdate = true;
         }
 
@@ -2382,8 +2404,9 @@
 
             station1Group.position.y = 0.15 + Math.sin(elapsed * 1.4) * 0.045;
             station3Group.position.y = 0.20 + Math.cos(elapsed * 1.3) * 0.045;
-            dmgBadge.position.y = 1.32 + Math.sin(elapsed * 1.7) * 0.05;
-            exeBadge.position.y = -1.28 + Math.cos(elapsed * 1.6) * 0.05;
+            var badgeBob = Math.sin(elapsed * 1.7) * 0.05;
+            dmgBadge.position.y = -1.5 + badgeBob;
+            exeBadge.position.y = -1.5 + badgeBob;
 
             for (var i = 0; i < packets.length; i++) {
               var p = packets[i];
