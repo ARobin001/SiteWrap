@@ -161,6 +161,15 @@
       border-radius: 9999px;
     }
   </style>
+
+  <style>
+    /* 分屏首屏：限制 3D 画布高度，保证标题、两步操作与流水线同屏完整展示 */
+    @media (min-width: 1200px) {
+      #stage-3d-wrapper {
+        height: clamp(340px, 40vh, 430px) !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-canvas text-ink font-sans selection:bg-vermilion selection:text-white overflow-x-hidden">
   <!-- 非阻塞纸纹颗粒层 -->
@@ -226,7 +235,7 @@
     <!-- =====================================================================
          HERO & FULL-WIDTH HIGH-CLARITY 3D SPATIAL PIPELINE
          ===================================================================== -->
-    <section class="pt-11 pb-16 sm:pt-14 sm:pb-24 border-b border-hairline">
+    <section class="pt-11 pb-16 sm:pt-14 sm:pb-24 min-[1200px]:pt-5 border-b border-hairline">
       <div class="max-w-7xl mx-auto px-4 sm:px-8">
         <div class="grid grid-cols-1 min-[1200px]:grid-cols-12 gap-8 items-stretch">
           <!-- 左栏：标题、说明与两步快速开始 -->
