@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="440" viewBox="0 0 1600 440" role="img" aria-label="SiteWrap — URL in, desktop app out">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="0" x2="1480" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1d1915"/>
+      <stop offset=".58" stop-color="#171411"/>
+      <stop offset="1" stop-color="#100e0c"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="130" y1="88" x2="1480" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffb02e"/>
+      <stop offset=".44" stop-color="#ea4436"/>
+      <stop offset="1" stop-color="#8fbf28"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="730" y1="104" x2="1230" y2="352" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffdf9" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fffdf9" stop-opacity=".03"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#ea4436" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ea4436" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#fffdf9" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="440" rx="34" fill="url(#bg)"/>
+  <rect width="1600" height="440" rx="34" fill="url(#grid)"/>
+  <ellipse cx="1060" cy="210" rx="390" ry="210" fill="url(#glow)" filter="url(#soft)"/>
+  <path d="M0 358C250 296 340 380 610 314C874 250 1020 304 1260 244C1410 206 1510 224 1600 182V440H0V358Z" fill="#ea4436" opacity=".035"/>
+  <g opacity=".94">
+    <rect x="86" y="94" width="304" height="250" rx="20" fill="url(#glass)" stroke="#fffdf9" stroke-opacity=".13"/>
+    <circle cx="112" cy="120" r="5" fill="#ffb02e"/>
+    <circle cx="130" cy="120" r="5" fill="#ea4436"/>
+    <circle cx="148" cy="120" r="5" fill="#8fbf28"/>
+    <rect x="112" y="148" width="244" height="32" rx="9" fill="#0f0d0b" stroke="#fffdf9" stroke-opacity=".08"/>
+    <text x="130" y="169" fill="#fffdf9" fill-opacity=".62" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">https://your-app.com</text>
+    <rect x="112" y="200" width="168" height="9" rx="4.5" fill="#fffdf9" fill-opacity=".16"/>
+    <rect x="112" y="222" width="226" height="9" rx="4.5" fill="#fffdf9" fill-opacity=".08"/>
+    <rect x="112" y="244" width="192" height="9" rx="4.5" fill="#fffdf9" fill-opacity=".08"/>
+    <rect x="112" y="284" width="88" height="30" rx="8" fill="url(#accent)" opacity=".92"/>
+  </g>
+  <path d="M430 218H650" stroke="url(#accent)" stroke-width="2" stroke-dasharray="7 9" stroke-linecap="round"/>
+  <path d="M638 207L657 218L638 229" fill="none" stroke="#ea4436" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="688" y="94" width="560" height="250" rx="24" fill="#0f0d0b" stroke="#fffdf9" stroke-opacity=".12"/>
+    <rect x="688" y="94" width="560" height="42" rx="24" fill="#fffdf9" fill-opacity=".04"/>
+    <circle cx="716" cy="115" r="5" fill="#ffb02e"/>
+    <circle cx="734" cy="115" r="5" fill="#ea4436"/>
+    <circle cx="752" cy="115" r="5" fill="#8fbf28"/>
+    <rect x="714" y="164" width="128" height="152" rx="14" fill="#fffdf9" fill-opacity=".035" stroke="#fffdf9" stroke-opacity=".06"/>
+    <rect x="732" y="184" width="74" height="8" rx="4" fill="#fffdf9" fill-opacity=".16"/>
+    <rect x="732" y="204" width="86" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".07"/>
+    <rect x="732" y="220" width="66" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".07"/>
+    <rect x="732" y="236" width="78" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".07"/>
+    <rect x="870" y="164" width="220" height="64" rx="13" fill="#fffdf9" fill-opacity=".05" stroke="#fffdf9" stroke-opacity=".07"/>
+    <rect x="888" y="182" width="96" height="8" rx="4" fill="#fffdf9" fill-opacity=".2"/>
+    <rect x="888" y="200" width="146" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".08"/>
+    <rect x="1112" y="164" width="110" height="64" rx="13" fill="#fffdf9" fill-opacity=".03" stroke="#fffdf9" stroke-opacity=".06"/>
+    <rect x="870" y="246" width="352" height="70" rx="13" fill="#fffdf9" fill-opacity=".035" stroke="#fffdf9" stroke-opacity=".06"/>
+    <rect x="890" y="266" width="142" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".14"/>
+    <rect x="890" y="284" width="252" height="7" rx="3.5" fill="#fffdf9" fill-opacity=".07"/>
+    <rect x="1124" y="277" width="78" height="22" rx="7" fill="url(#accent)" opacity=".9"/>
+  </g>
+  <g>
+    <rect x="1292" y="156" width="220" height="220" rx="52" fill="#14110e" stroke="url(#accent)" stroke-width="8"/>
+    <rect x="1328" y="196" width="148" height="108" rx="14" fill="none" stroke="#fffdf9" stroke-opacity=".45" stroke-width="6"/>
+    <path d="M1328 218H1476" stroke="#fffdf9" stroke-opacity=".3" stroke-width="6"/>
+    <circle cx="1350" cy="207" r="4" fill="#ffb02e"/>
+    <circle cx="1364" cy="207" r="4" fill="#ea4436"/>
+    <circle cx="1378" cy="207" r="4" fill="#8fbf28"/>
+    <path d="M1370 264H1428M1428 264L1408 244M1428 264L1408 284" stroke="#fffdf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1328 330H1476" stroke="#fffdf9" stroke-opacity=".16" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <text x="86" y="394" fill="#fffdf9" fill-opacity=".4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="4">URL → DESKTOP APP</text>
+  <text x="1514" y="394" fill="#fffdf9" fill-opacity=".28" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" text-anchor="end" letter-spacing="2">SITEWRAP / 01</text>
+</svg>
